@@ -2,8 +2,23 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import nextVitals from 'eslint-config-next/core-web-vitals';
 import nextTs from 'eslint-config-next/typescript';
 
+const nextVitalsWithOverrides = nextVitals.map((config) => {
+  if (!config.plugins?.['react-hooks']) return config;
+
+  return {
+    ...config,
+    rules: {
+      ...config.rules,
+      // Next 16 / eslint-plugin-react-hooks v6 compiler rules flag legacy
+      // synchronous state initialization patterns. Keep them visible as warnings.
+      'react-hooks/set-state-in-effect': 'warn',
+      'react-hooks/purity': 'warn',
+    },
+  };
+});
+
 export default defineConfig([
-  ...nextVitals,
+  ...nextVitalsWithOverrides,
   ...nextTs,
   {
     // Electron 主进程是纯 Node CJS 代码，不适用 React/浏览器规则
@@ -25,16 +40,6 @@ export default defineConfig([
     rules: {
       '@typescript-eslint/no-var-requires': 'off',
       '@typescript-eslint/no-require-imports': 'off',
-    },
-  },
-  {
-    // Next 16 / eslint-plugin-react-hooks v6 新增的 compiler 规则：存量组件大量使用
-    // useEffect 内同步 setState 的动画/初始化写法（早于该规则存在）。
-    // 降级为 warn，避免为了过 lint 而对 10+ 个组件做无关重构；
-    // 新代码仍应遵循 React 官方建议，避免在 effect 中同步 setState。
-    rules: {
-      'react-hooks/set-state-in-effect': 'warn',
-      'react-hooks/purity': 'warn',
     },
   },
   globalIgnores([
