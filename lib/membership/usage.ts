@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/db/prisma';
-import { getMembershipLabel, getUsageLimitForType, normalizeMembershipTier, type MembershipTier, type UsageType } from '@/lib/membership/tiers';
+import { getMembershipLabel, getUsageLimitForType, normalizeMembershipTier, type UsageType } from '@/lib/membership/tiers';
 
 export type UsageScope = {
   scopeId: string;

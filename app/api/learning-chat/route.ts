@@ -6,6 +6,7 @@ import type { SearchResource } from '@/lib/search/resourceTypes';
 import { getCurrentUserFromRequest } from '@/lib/auth/currentUser';
 import { canUseFeature } from '@/lib/membership/permissions';
 import { checkUsageLimit, incrementUsage } from '@/lib/membership/usage';
+import { applyChargeToUsage, shouldChargeAssistantChat } from '@/lib/membership/billing';
 
 export const dynamic = 'force-dynamic';
 
@@ -122,10 +123,14 @@ export async function POST(request: NextRequest) {
 
     const resources = await searchResourcesSafely(buildSearchQuery(context));
     const answer = await generateContextualLearningAnswer({ ...context, resources });
-    await incrementUsage('assistant_chat', usage.scope);
+    // fallbackUsed 为 true 表示失败兜底/不可用回答：不扣 assistant_chat 额度。
+    const charged = shouldChargeAssistantChat({ fallbackUsed: Boolean(answer.fallbackUsed) });
+    if (charged) {
+      await incrementUsage('assistant_chat', usage.scope);
+    }
     const { fallbackUsed: _fallbackUsed, ...safeAnswer } = answer;
 
-    return NextResponse.json({ ...safeAnswer, usage: { ...usage, used: usage.used + 1, remaining: Math.max(usage.remaining - 1, 0) } });
+    return NextResponse.json({ ...safeAnswer, usage: { ...usage, ...applyChargeToUsage(usage, charged) } });
   } catch (error) {
     console.warn('Learning chat fallback response', error instanceof Error ? error.message : 'unknown error');
     return NextResponse.json({
