@@ -17,7 +17,7 @@ type RoadmapSectionProps = {
 export function RoadmapSection({ goal, stages, courseStructure = [], mode = 'deep', courseId, anonymousId, cardProgressItems = [] }: RoadmapSectionProps) {
   const getStatus = createProgressLookup(cardProgressItems);
   return (
-    <section className="rounded-3xl border border-sky-100 bg-white p-6 shadow-sm shadow-sky-900/5 sm:p-8">
+    <section className="rounded-3xl border border-sky-100 bg-white p-5 shadow-sm shadow-sky-900/5 sm:p-8">
       <div className="mb-6">
         <p className="text-sm font-semibold text-sky-700">学习路线</p>
         <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-950">分阶段推进，每个阶段都有入口</h2>
@@ -43,7 +43,7 @@ export function RoadmapSection({ goal, stages, courseStructure = [], mode = 'dee
                 <div className="min-w-0 flex-1">
                   <h3 className="break-words text-lg font-semibold text-slate-950 transition group-hover:text-sky-900">{stage.name}</h3>
                   <div className="mt-3 flex flex-wrap gap-2 text-sm">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 font-medium text-slate-600">
+                    <span className="hidden items-center gap-1.5 rounded-full bg-white px-3 py-1 font-medium text-slate-600 sm:inline-flex">
                       <Clock3 className="h-3.5 w-3.5 text-sky-700" />
                       {stage.duration}
                     </span>
@@ -60,14 +60,14 @@ export function RoadmapSection({ goal, stages, courseStructure = [], mode = 'dee
                   {stage.output ? <p className="mt-3 break-words rounded-xl bg-white p-3 text-sm font-medium leading-6 text-slate-700">阶段产出：{stage.output}</p> : null}
                   {stage.checkpoint ? <p className="mt-2 break-words text-sm leading-6 text-slate-600">检查点：{stage.checkpoint}</p> : null}
                   <div className="mobile-button-stack mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-                    <Link href={phaseHref} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-sky-200 bg-white px-3 text-sm font-semibold text-sky-800 interactive-button transition hover:bg-sky-100 focus:outline-none focus:ring-4 focus:ring-sky-100">
+                    <Link href={phaseHref} className="hidden min-h-10 items-center justify-center gap-2 rounded-xl border border-sky-200 bg-white px-3 text-sm font-semibold text-sky-800 interactive-button transition hover:bg-sky-100 focus:outline-none focus:ring-4 focus:ring-sky-100 sm:inline-flex">
                       <BookOpen className="h-4 w-4" />查看阶段
                     </Link>
                     <Link href={firstLearnHref} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-sky-700 px-3 text-sm font-semibold text-white interactive-button transition hover:bg-sky-800 focus:outline-none focus:ring-4 focus:ring-sky-200">
                       <PlayCircle className="h-4 w-4" />开始本阶段
                     </Link>
                     {firstTopic ? (
-                      <Link href={firstLearnHref} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 interactive-button transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-100">
+                      <Link href={firstLearnHref} className="hidden min-h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 interactive-button transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-100 sm:inline-flex">
                         进入第一个知识点<ArrowRight className="h-4 w-4" />
                       </Link>
                     ) : null}
