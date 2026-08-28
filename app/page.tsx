@@ -25,16 +25,17 @@ export default async function HomePage() {
       <SiteHeader />
 
       <section className="mx-auto flex min-h-[calc(100vh-3.25rem)] w-full max-w-6xl flex-col items-center px-4 pb-10 pt-5 text-center md:min-h-[calc(100vh-4rem)] md:px-6 md:pt-10 lg:px-8 xl:max-w-7xl">
-        <div className="flex flex-col items-center">
+        {/* 移动端：logo 放大并垂直居中于屏幕中部；桌面端保持原布局 */}
+        <div className="flex w-full flex-1 flex-col items-center justify-center md:w-auto md:flex-none">
           <Image
             src="/ailines-logo-transparent.png"
             alt="AILINES AI Logo"
             width={1024}
             height={776}
             priority
-            className="h-20 w-auto max-w-full object-contain drop-shadow-sm animate-slide-up md:h-48 lg:h-56"
+            className="h-32 w-auto max-w-full object-contain drop-shadow-sm animate-slide-up md:h-48 lg:h-56"
           />
-          <p className="mt-1 max-w-2xl break-words text-base leading-7 text-slate-600 animate-slide-up md:mt-2 md:text-lg md:leading-8" style={{ animationDelay: '80ms' }}>
+          <p className="mt-1 hidden max-w-2xl break-words text-base leading-7 text-slate-600 animate-slide-up md:mt-2 md:block md:text-lg md:leading-8" style={{ animationDelay: '80ms' }}>
             把学习目标变成可以一步步完成的课程。
           </p>
           <p className="mt-1 hidden max-w-2xl break-words text-sm leading-6 text-slate-500 animate-slide-up md:mt-2 md:block md:text-base" style={{ animationDelay: '130ms' }}>
@@ -42,11 +43,12 @@ export default async function HomePage() {
           </p>
         </div>
 
-        <div className="mt-4 w-full max-w-3xl animate-slide-up md:max-w-5xl xl:max-w-6xl" style={{ animationDelay: '180ms' }}>
+        {/* 移动端：对话框（GoalForm）排到最底部，按钮行在其上方；桌面端保持原顺序 */}
+        <div className="order-3 mt-4 w-full max-w-3xl animate-slide-up md:order-none md:max-w-5xl xl:max-w-6xl" style={{ animationDelay: '180ms' }}>
           <GoalForm />
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-sm font-semibold text-slate-600 md:mt-5 md:gap-3">
+        <div className="order-2 mt-4 flex flex-wrap items-center justify-center gap-2 text-sm font-semibold text-slate-600 md:order-none md:mt-5 md:gap-3">
           {user ? (
             <Link href="/my-courses" className="rounded-full border border-sky-100 bg-white/80 px-4 py-2 text-sky-800 shadow-sm interactive-button transition hover:border-sky-200 hover:bg-sky-50 focus:outline-none focus:ring-2 focus:ring-sky-300">
               继续我的课堂
