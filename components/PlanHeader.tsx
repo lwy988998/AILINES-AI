@@ -28,8 +28,8 @@ export function PlanHeader({ goal, title, duration, summary, modeLabel, modeDesc
         <div className="min-w-0 rounded-2xl border border-sky-100 bg-sky-50 p-4 sm:p-5">
           <p className="text-sm font-medium text-sky-800">当前学习目标</p>
           <p className="mt-2 break-words text-xl font-semibold text-slate-950 sm:text-2xl">{goal}</p>
-          <p className="mt-3 text-sm leading-6 text-slate-600">建议周期：{duration} · 适合从入门到完成作品集</p>
-          <div className="mt-4 rounded-xl border border-sky-100 bg-white px-3 py-2">
+          <p className="mt-3 break-words text-sm leading-6 text-slate-600">建议周期：{duration} · 适合从入门到完成作品集</p>
+          <div className="mt-4 hidden rounded-xl border border-sky-100 bg-white px-3 py-2 md:block">
             <p className="text-xs font-semibold text-sky-700">当前模式：{modeLabel}</p>
             <p className="mt-1 text-xs leading-5 text-slate-500">{modeDescription}</p>
           </div>
