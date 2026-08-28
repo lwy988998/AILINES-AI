@@ -48,7 +48,8 @@ export default async function HomePage() {
           <GoalForm />
         </div>
 
-        <div className="order-2 mt-4 flex flex-wrap items-center justify-center gap-2 text-sm font-semibold text-slate-600 md:order-none md:mt-5 md:gap-3">
+        {/* 移动端极简：隐藏注册/会员按钮行，桌面端保持原样 */}
+        <div className="order-2 mt-4 hidden flex-wrap items-center justify-center gap-2 text-sm font-semibold text-slate-600 md:order-none md:mt-5 md:flex md:gap-3">
           {user ? (
             <Link href="/my-courses" className="rounded-full border border-sky-100 bg-white/80 px-4 py-2 text-sky-800 shadow-sm interactive-button transition hover:border-sky-200 hover:bg-sky-50 focus:outline-none focus:ring-2 focus:ring-sky-300">
               继续我的课堂

@@ -278,7 +278,7 @@ export function GoalForm() {
 
         <div className="overflow-hidden rounded-[22px] border border-slate-100 bg-white transition focus-within:border-sky-300 focus-within:ring-4 focus-within:ring-sky-100 md:rounded-[24px]">
           <div className="px-3 pb-3 pt-3 md:px-5 md:pb-4 md:pt-4">
-            <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-sky-800">
+            <div className="mb-2 hidden items-center gap-2 text-sm font-semibold text-sky-800 md:flex">
               <Sparkles className="h-4 w-4" />
               今天你想学什么？
             </div>
@@ -294,15 +294,15 @@ export function GoalForm() {
                 }
               }}
               placeholder={modeValue === 'image' ? '描述你想生成的图片，例如：未来感 AI 学习助手海报' : '输入你的学习目标，例如：中考英语阅读理解提分、Python 零基础入门、学习摄影构图'}
-              rows={4}
-              className="block min-h-[92px] w-full resize-none border-0 bg-transparent text-base leading-7 text-slate-950 outline-none placeholder:text-slate-400 md:min-h-[120px] md:text-lg lg:min-h-[140px]"
+              rows={3}
+              className="block min-h-16 w-full resize-none border-0 bg-transparent text-base leading-7 text-slate-950 outline-none placeholder:text-slate-400 md:min-h-[120px] md:text-lg lg:min-h-[140px]"
             />
             <div className="mt-2 flex flex-col items-stretch gap-2 md:flex-row md:flex-wrap md:items-center md:justify-between">
               <button
                 type="button"
                 aria-label="上传图片"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-sky-100 bg-sky-50 px-3 text-sm font-semibold text-sky-800 interactive-button transition hover:border-sky-200 hover:bg-sky-100 focus:outline-none focus:ring-2 focus:ring-sky-300"
+                className="hidden min-h-11 items-center justify-center gap-2 rounded-xl border border-sky-100 bg-sky-50 px-3 text-sm font-semibold text-sky-800 interactive-button transition hover:border-sky-200 hover:bg-sky-100 focus:outline-none focus:ring-2 focus:ring-sky-300 md:inline-flex"
               >
                 <Plus className="h-4 w-4" />
                 上传参考图
@@ -318,7 +318,7 @@ export function GoalForm() {
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-1 border-t border-slate-100 bg-slate-50/70 p-1 md:gap-0 md:p-0">
+          <div className="hidden grid-cols-3 gap-1 border-t border-slate-100 bg-slate-50/70 p-1 md:grid md:gap-0 md:p-0">
             {planningModes.map((mode, index) => {
               const selected = modeValue === mode.value;
 
@@ -390,7 +390,7 @@ export function GoalForm() {
         </div>
       ) : null}
 
-      <div className="mobile-prompt-examples stagger-fade mt-3 flex gap-2 overflow-x-auto pb-1 md:flex-wrap md:justify-center md:overflow-visible md:pb-0">
+      <div className="mobile-prompt-examples stagger-fade mt-3 hidden gap-2 pb-1 md:flex md:flex-wrap md:justify-center md:pb-0">
         {(promptExamples.length > 0 ? promptExamples : modeValue === 'image' ? defaultImagePromptExamples : defaultStudyPromptExamples).map((example) => (
           <button
             key={example}
