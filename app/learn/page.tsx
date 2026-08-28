@@ -14,7 +14,8 @@ import { type LearningAnswer } from '@/lib/learning/mockLearningAnswer';
 import type { CourseStage, MockPlan } from '@/lib/mockPlan';
 import { ResourceSearchError, searchResources } from '@/lib/search/searchResources';
 import type { SearchResource } from '@/lib/search/resourceTypes';
-import { checkUsageLimit, incrementUsage } from '@/lib/membership/usage';
+import { checkUsageLimit, incrementUsage, type UsageScope } from '@/lib/membership/usage';
+import { shouldChargeLearnGeneration, type LearningGenerationBillingOutcome } from '@/lib/membership/billing';
 
 export const dynamic = 'force-dynamic';
 
@@ -314,6 +315,9 @@ export default async function LearnPage({ searchParams }: LearnPageProps) {
   let restoredFromSession = false;
   let answer: LearningAnswer;
   let notice = '';
+  // 只有全新生成且通过全部门禁、会话保存成功时才扣 learn_generate；
+  // 记录生成结果，在最终质量门禁通过、即将成功返回前统一结算。
+  let learnBilling: (LearningGenerationBillingOutcome & { scope: UsageScope | null }) | null = null;
 
   const canUseLearningSession = Boolean(courseId || sessionAnonymousId);
   const savedSession = canUseLearningSession && !shouldRegenerate
@@ -342,50 +346,71 @@ export default async function LearnPage({ searchParams }: LearnPageProps) {
     if (!usage.allowed) {
       console.warn('Learning generation blocked by usage limit', { courseIdPresent: Boolean(courseId), phaseIndex: location.phaseIndex, topicIndex: location.topicIndex });
       return <LearningGenerationPendingState regenerateHref={regenerateHref} planHref={planHref} phaseHref={phaseHref} hasCourseId={Boolean(courseId)} message="今日学习卡片生成次数已用完。这节课暂未生成完成，你可以升级会员或明天重新生成。" />;
-    } else {
-      const searchResult = await searchLearningResources(searchQuery);
-      resources = searchResult.resources;
-      searchNotice = searchResult.searchNotice;
-      answer = await generateLearningAnswer({ goal: courseGoal, phaseName: location.phaseName, topic: location.topic, mode, resources });
-      notice = searchNotice || answer.notice || (shouldRegenerate ? '已为你换一版讲解内容。' : '');
-      await incrementUsage('learn_generate', usage.scope);
     }
+
+    const searchResult = await searchLearningResources(searchQuery);
+    resources = searchResult.resources;
+    searchNotice = searchResult.searchNotice;
+    answer = await generateLearningAnswer({ goal: courseGoal, phaseName: location.phaseName, topic: location.topic, mode, resources });
+    notice = searchNotice || answer.notice || (shouldRegenerate ? '已为你换一版讲解内容。' : '');
 
     const generatedValidation = validateUserVisibleCourseContent(answer, { goal: courseGoal, mode, phaseName: location.phaseName, topic: location.topic, availableTopics: Array.isArray(answer.keyConcepts) ? answer.keyConcepts : [], availableTasks: Array.isArray(answer.practice) ? answer.practice.map((item) => item.title) : [] });
     if (!generatedValidation.valid || !answer.lessonSteps.length || !answer.practice.length || !answer.checkpoint.length) {
+      // 质量门禁未通过：不扣额度，直接返回待重试状态。
       console.warn('Learning generation quality rejected', { courseIdPresent: Boolean(courseId), providerCalled: true, learningSessionBypassed: shouldRegenerate, phaseIndex: location.phaseIndex, topicIndex: location.topicIndex, qualityValid: generatedValidation.valid, reasons: generatedValidation.reasons, fieldPaths: generatedValidation.fieldPaths, score: generatedValidation.score });
       return <LearningGenerationPendingState regenerateHref={regenerateHref} planHref={planHref} phaseHref={phaseHref} hasCourseId={Boolean(courseId)} message={answer.notice || buildUnavailableCourseContentNotice('这节微课程')} />;
     }
 
-    const fallbackUsed = Boolean(answer.notice) || !usage.allowed;
+    const fallbackUsed = Boolean(answer.notice);
 
+    // 保存失败不阻塞页面渲染，但按「保存失败不扣额度」契约跳过计费。
+    let sessionSaved = true;
     if (canUseLearningSession) {
-      await upsertLearningSession({
-        courseId: courseId || undefined,
-        anonymousId: sessionAnonymousId,
-        goal: courseGoal,
-        mode,
-        phaseIndex: location.phaseIndex,
-        phaseName: location.phaseName,
-        topicIndex: location.topicIndex,
-        topicTitle: location.topic,
-        title: answer.title,
-        summary: answer.summary,
-        searchQuery,
-        content: answer,
-        references: answer.references,
-        fallbackUsed,
-        source: fallbackUsed ? 'fallback' : 'ai',
-      }).catch((error) => {
+      try {
+        await upsertLearningSession({
+          courseId: courseId || undefined,
+          anonymousId: sessionAnonymousId,
+          goal: courseGoal,
+          mode,
+          phaseIndex: location.phaseIndex,
+          phaseName: location.phaseName,
+          topicIndex: location.topicIndex,
+          topicTitle: location.topic,
+          title: answer.title,
+          summary: answer.summary,
+          searchQuery,
+          content: answer,
+          references: answer.references,
+          fallbackUsed,
+          source: fallbackUsed ? 'fallback' : 'ai',
+        });
+      } catch (error) {
+        sessionSaved = false;
         console.warn('Learning session save failed; page content still rendered.', error instanceof Error ? error.message : 'unknown');
-      });
+      }
     }
+
+    learnBilling = {
+      usageAllowed: usage.allowed,
+      generated: true,
+      fallbackUsed,
+      qualityValid: generatedValidation.valid,
+      canPersistSession: canUseLearningSession,
+      sessionSaved,
+      scope: usage.scope,
+    };
   }
 
   const answerValidation = validateUserVisibleCourseContent(answer, { goal: courseGoal, mode, phaseName: location.phaseName, topic: location.topic, availableTopics: Array.isArray(answer.keyConcepts) ? answer.keyConcepts : [], availableTasks: Array.isArray(answer.practice) ? answer.practice.map((item) => item.title) : [] });
   if (!answerValidation.valid || !Array.isArray(answer.lessonSteps) || !answer.lessonSteps.length || !Array.isArray(answer.practice) || !answer.practice.length || !Array.isArray(answer.checkpoint) || !answer.checkpoint.length) {
     console.warn('Learning answer final validation rejected', { courseIdPresent: Boolean(courseId), restoredFromSession, learningSessionBypassed: shouldRegenerate, phaseIndex: location.phaseIndex, topicIndex: location.topicIndex, qualityValid: answerValidation.valid, reasons: answerValidation.reasons, fieldPaths: answerValidation.fieldPaths, score: answerValidation.score });
     return <LearningGenerationPendingState regenerateHref={regenerateHref} planHref={planHref} phaseHref={phaseHref} hasCourseId={Boolean(courseId)} message={answer.notice || buildUnavailableCourseContentNotice('这节微课程')} />;
+  }
+
+  // 结算 learn_generate：只有全新生成 + 非兜底 + 质量通过 + 会话保存成功（或无会话需要保存），
+  // 且在最终门禁通过、即将成功返回用户时才扣一次额度。
+  if (learnBilling && shouldChargeLearnGeneration(learnBilling)) {
+    await incrementUsage('learn_generate', learnBilling.scope);
   }
 
   const safeAnswer: LearningAnswer = {
