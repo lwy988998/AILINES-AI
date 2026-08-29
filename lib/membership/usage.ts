@@ -55,6 +55,19 @@ export async function checkUsageLimit(input: { userId?: string | null; anonymous
   const tier = normalizeMembershipTier(input.tier);
   const limit = getUsageLimitForType(tier, input.type);
   const scope = getUsageScope(input);
-  // 校园版测试模式：暂时不限制使用次数。
-  return { allowed: true, limit, used: 0, remaining: limit, tier, label: getMembershipLabel(tier), scope };
+
+  if (!scope) {
+    return { allowed: true, limit, used: 0, remaining: limit, tier, label: getMembershipLabel(tier), scope: null };
+  }
+
+  const used = await getUsage(input.type, scope);
+  return {
+    allowed: used < limit,
+    limit,
+    used,
+    remaining: Math.max(limit - used, 0),
+    tier,
+    label: getMembershipLabel(tier),
+    scope,
+  };
 }

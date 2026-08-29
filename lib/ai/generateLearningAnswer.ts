@@ -3,8 +3,8 @@ import { parseAIJson } from '@/lib/ai/parseAIJson';
 import type { PlanMode } from '@/lib/ai/types';
 import { referencesFromResources, type LearningAnswer, type LearningExample, type LearningLessonStep, type LearningPractice, type LearningQuizItem, type LearningReference } from '@/lib/learning/mockLearningAnswer';
 import { isGenericCourseText } from '@/lib/courseDomainQuality';
-import { buildUnavailableCourseContentNotice } from '@/lib/courseContentQuality';
-import { markCourseContentSource } from '@/lib/courseContentSource';
+import { buildUnavailableCourseContentNotice, createRegenerationPromptSuffix, validateUserVisibleCourseContent } from '@/lib/courseContentQuality';
+import { markCourseContentSource, summarizeCourseContentSources } from '@/lib/courseContentSource';
 import type { SearchResource } from '@/lib/search/resourceTypes';
 import { createLogger } from '@/lib/log';
 
@@ -260,8 +260,28 @@ export async function generateLearningAnswer(input: GenerateLearningAnswerInput)
       maxAttempts: 1,
     });
 
-    const answer = adaptLearningAnswer(parseAIJson<unknown>(content), fallback, safeInput.resources);
-    logger.info('AI learning generated', { mode: safeInput.mode, topicLength: safeInput.topic.length, resourceCount: safeInput.resources.length, rawLength: content.length });
+    let retryCount = 0;
+    let answer = adaptLearningAnswer(parseAIJson<unknown>(content), fallback, safeInput.resources);
+    let validation = validateUserVisibleCourseContent(answer, { goal: safeInput.goal, mode: safeInput.mode, phaseName: safeInput.phaseName, topic: safeInput.topic, availableTopics: answer.keyConcepts, availableTasks: answer.practice.map((item) => item.title) });
+    if (!validation.valid) {
+      const retryContent = await createChatCompletion({
+        purpose: 'ask',
+        messages: createLearningPromptMessages({ ...safeInput, topic: `${safeInput.topic}${createRegenerationPromptSuffix(validation)}` }, resourceBriefs),
+        temperature: 0.25,
+        maxTokens: 4200,
+        responseFormat: 'json_object',
+        timeoutMs: getLearningTimeoutMs(),
+        maxAttempts: 1,
+      });
+      retryCount = 1;
+      answer = adaptLearningAnswer(parseAIJson<unknown>(retryContent), fallback, safeInput.resources);
+      validation = validateUserVisibleCourseContent(answer, { goal: safeInput.goal, mode: safeInput.mode, phaseName: safeInput.phaseName, topic: safeInput.topic, availableTopics: answer.keyConcepts, availableTasks: answer.practice.map((item) => item.title) });
+    }
+    if (!validation.valid) {
+      logger.warn('AI learning quality rejected', { mode: safeInput.mode, retryCount, qualityValid: validation.valid, reasons: validation.reasons, fieldPaths: validation.fieldPaths, score: validation.score });
+      throw new AIClientError('invalid_response', 'Learning answer quality gate failed');
+    }
+    logger.info('AI learning quality accepted', { mode: safeInput.mode, rawAIValid: true, qualityValid: validation.valid, retryCount, finalSourceSummary: summarizeCourseContentSources(answer) });
     return answer;
   } catch (error) {
     const safeError = error instanceof AIClientError ? error : toSafeAIError(error, 'unknown');

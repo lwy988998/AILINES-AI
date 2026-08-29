@@ -16,7 +16,7 @@ import type { PlanMode } from '@/lib/ai/types';
 import { type MockPlan, type RoadmapStage } from '@/lib/mockPlan';
 import { searchResources } from '@/lib/search/searchResources';
 import type { SearchResource } from '@/lib/search/resourceTypes';
-import { buildUnavailableCourseContentNotice, normalizeCoursePlanContent } from '@/lib/courseContentQuality';
+import { buildUnavailableCourseContentNotice, normalizeCoursePlanContent, validateUserVisibleCourseContent } from '@/lib/courseContentQuality';
 import { generatePhaseExpansion } from '@/lib/ai/generatePhaseExpansion';
 import { markCourseContentSource, type CourseContentSource } from '@/lib/courseContentSource';
 import { listLearningCardProgress } from '@/lib/course/learningCardProgressRepository';
@@ -135,6 +135,8 @@ async function getPlanStage(input: { goal: string; mode: PlanMode; phaseIndex: n
         const plan = hasStoredPlanShape
           ? normalizeCoursePlanContent(markCourseContentSource(snapshot, storedSource), ownedCourse?.goal || goal)
           : adaptGeneratedPlan(markCourseContentSource(snapshot as unknown as Parameters<typeof adaptGeneratedPlan>[0], storedSource), mode);
+        const planValidation = validateUserVisibleCourseContent(plan, { goal: ownedCourse?.goal || goal, mode, courseTitle: plan.title });
+        if (!planValidation.valid) return {};
         const stages = Array.isArray(plan.roadmap) ? plan.roadmap : [];
         const normalizedPhaseName = phaseName.trim();
         return { plan, stage: stages.find((stage) => stage.name === normalizedPhaseName) || stages[phaseIndex - 1] || stages[0] };
@@ -145,6 +147,8 @@ async function getPlanStage(input: { goal: string; mode: PlanMode; phaseIndex: n
     const cachedPlan = await readCachedPlan(goal, mode);
     if (!cachedPlan) return {};
     const plan = adaptGeneratedPlan(markCourseContentSource(cachedPlan, 'legacy-ai'), mode);
+    const planValidation = validateUserVisibleCourseContent(plan, { goal, mode, courseTitle: plan.title });
+    if (!planValidation.valid) return {};
     const stages = Array.isArray(plan.roadmap) ? plan.roadmap : [];
     const normalizedPhaseName = phaseName.trim();
     return { plan, stage: stages.find((stage) => stage.name === normalizedPhaseName) || stages[phaseIndex - 1] || stages[0] };
@@ -236,8 +240,9 @@ export default async function PhasePage({ searchParams }: PhasePageProps) {
     }
   }
 
-  if (!planStage || teachingSteps.length === 0) {
-    log.warn('Phase generation incomplete', { courseIdPresent: Boolean(courseId), phaseIndex, stepCount: teachingSteps.length, taskCount: phaseTasks.length });
+  const phaseValidation = validateUserVisibleCourseContent({ teachingSteps, phaseTasks, stageOutput, objective: generatedExpansion?.objective || planStage?.goal, description: generatedExpansion?.overview || planStage?.description }, { goal, mode, phaseName: stageTitle, availableTopics: teachingSteps.map((step) => step.title), availableTasks: phaseTasks.map((task) => task.title) });
+  if (!planStage || teachingSteps.length === 0 || !phaseValidation.valid) {
+    log.warn('Phase generation quality rejected', { courseIdPresent: Boolean(courseId), phaseIndex, qualityValid: phaseValidation.valid, reasons: phaseValidation.reasons, fieldPaths: phaseValidation.fieldPaths, score: phaseValidation.score });
     return <PhaseGenerationPendingState goal={goal} mode={mode} planHref={planHref} phaseHref={phaseRetryHref} />;
   }
   const phaseSlides = (generatedExpansion?.slides?.length ? generatedExpansion.slides : teachingSteps.map((step, index) => ({

@@ -13,7 +13,7 @@ import type { PlanMode } from '@/lib/ai/types';
 import { type MockPlan } from '@/lib/mockPlan';
 import { searchResources } from '@/lib/search/searchResources';
 import { checkUsageLimit, incrementUsage } from '@/lib/membership/usage';
-import { buildUnavailableCourseContentNotice, normalizeCoursePlanContent } from '@/lib/courseContentQuality';
+import { buildUnavailableCourseContentNotice, normalizeCoursePlanContent, validateUserVisibleCourseContent } from '@/lib/courseContentQuality';
 import { canUseFeature } from '@/lib/membership/permissions';
 import { UpgradeRequiredCard } from '@/components/membership/UpgradeRequiredCard';
 import { log } from '@/lib/log';
@@ -163,6 +163,11 @@ async function GeneratedPlanContent({ params }: { params: Awaited<PlanPageProps[
         }
 
         plan = normalizeCoursePlanContent(adaptedPlan, goal);
+        const normalizedValidation = validateUserVisibleCourseContent(plan, { goal, mode, courseTitle: plan.title });
+        if (!normalizedValidation.valid) {
+          log.warn('AI plan normalized quality rejected', { mode, reasons: normalizedValidation.reasons, score: normalizedValidation.score });
+          throw new Error('课程内容质量未通过');
+        }
         isAIPlan = true;
         await incrementUsage('course_generate', usage.scope);
       } catch (error) {

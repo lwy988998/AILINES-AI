@@ -6,7 +6,7 @@ import { LearnInteractiveLesson } from '@/components/LearnInteractiveLesson';
 import { SiteHeader } from '@/components/site-header';
 import { log } from '@/lib/log';
 import { generateLearningAnswer } from '@/lib/ai/generateLearningAnswer';
-import { buildUnavailableCourseContentNotice } from '@/lib/courseContentQuality';
+import { buildUnavailableCourseContentNotice, validateUserVisibleCourseContent } from '@/lib/courseContentQuality';
 import { getCurrentUser } from '@/lib/auth/currentUser';
 import type { PlanMode } from '@/lib/ai/types';
 import { getCourseOwnedByRequester } from '@/lib/course/courseRepository';
@@ -355,9 +355,10 @@ export default async function LearnPage({ searchParams }: LearnPageProps) {
     answer = await generateLearningAnswer({ goal: courseGoal, phaseName: location.phaseName, topic: location.topic, mode, resources });
     notice = searchNotice || answer.notice || (shouldRegenerate ? '已为你换一版讲解内容。' : '');
 
-    if (!answer.lessonSteps.length || !answer.practice.length || !answer.checkpoint.length) {
-      // 生成内容不完整：不扣额度，直接返回待重试状态。
-      log.warn('Learning generation incomplete', { courseIdPresent: Boolean(courseId), providerCalled: true, learningSessionBypassed: shouldRegenerate, phaseIndex: location.phaseIndex, topicIndex: location.topicIndex, stepCount: answer.lessonSteps.length, practiceCount: answer.practice.length, checkpointCount: answer.checkpoint.length });
+    const generatedValidation = validateUserVisibleCourseContent(answer, { goal: courseGoal, mode, phaseName: location.phaseName, topic: location.topic, availableTopics: Array.isArray(answer.keyConcepts) ? answer.keyConcepts : [], availableTasks: Array.isArray(answer.practice) ? answer.practice.map((item) => item.title) : [] });
+    if (!generatedValidation.valid || !answer.lessonSteps.length || !answer.practice.length || !answer.checkpoint.length) {
+      // 质量门禁未通过：不扣额度，直接返回待重试状态。
+      log.warn('Learning generation quality rejected', { courseIdPresent: Boolean(courseId), providerCalled: true, learningSessionBypassed: shouldRegenerate, phaseIndex: location.phaseIndex, topicIndex: location.topicIndex, qualityValid: generatedValidation.valid, reasons: generatedValidation.reasons, fieldPaths: generatedValidation.fieldPaths, score: generatedValidation.score });
       return <LearningGenerationPendingState regenerateHref={regenerateHref} planHref={planHref} phaseHref={phaseHref} hasCourseId={Boolean(courseId)} message={answer.notice || buildUnavailableCourseContentNotice('这节微课程')} />;
     }
 
@@ -394,15 +395,16 @@ export default async function LearnPage({ searchParams }: LearnPageProps) {
       usageAllowed: usage.allowed,
       generated: true,
       fallbackUsed,
-      qualityValid: true,
+      qualityValid: generatedValidation.valid,
       canPersistSession: canUseLearningSession,
       sessionSaved,
       scope: usage.scope,
     };
   }
 
-  if (!Array.isArray(answer.lessonSteps) || !answer.lessonSteps.length || !Array.isArray(answer.practice) || !answer.practice.length || !Array.isArray(answer.checkpoint) || !answer.checkpoint.length) {
-    log.warn('Learning answer incomplete', { courseIdPresent: Boolean(courseId), restoredFromSession, learningSessionBypassed: shouldRegenerate, phaseIndex: location.phaseIndex, topicIndex: location.topicIndex });
+  const answerValidation = validateUserVisibleCourseContent(answer, { goal: courseGoal, mode, phaseName: location.phaseName, topic: location.topic, availableTopics: Array.isArray(answer.keyConcepts) ? answer.keyConcepts : [], availableTasks: Array.isArray(answer.practice) ? answer.practice.map((item) => item.title) : [] });
+  if (!answerValidation.valid || !Array.isArray(answer.lessonSteps) || !answer.lessonSteps.length || !Array.isArray(answer.practice) || !answer.practice.length || !Array.isArray(answer.checkpoint) || !answer.checkpoint.length) {
+    log.warn('Learning answer final validation rejected', { courseIdPresent: Boolean(courseId), restoredFromSession, learningSessionBypassed: shouldRegenerate, phaseIndex: location.phaseIndex, topicIndex: location.topicIndex, qualityValid: answerValidation.valid, reasons: answerValidation.reasons, fieldPaths: answerValidation.fieldPaths, score: answerValidation.score });
     return <LearningGenerationPendingState regenerateHref={regenerateHref} planHref={planHref} phaseHref={phaseHref} hasCourseId={Boolean(courseId)} message={answer.notice || buildUnavailableCourseContentNotice('这节微课程')} />;
   }
 
