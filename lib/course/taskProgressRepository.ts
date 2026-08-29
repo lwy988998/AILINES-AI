@@ -1,4 +1,7 @@
 import { prisma } from '@/lib/db/prisma';
+import { createLogger, toLogError } from '@/lib/log';
+
+const logger = createLogger('course');
 
 export type TaskProgressStatus = 'not_started' | 'in_progress' | 'completed';
 
@@ -89,7 +92,7 @@ export async function listTaskProgress(input: ListTaskProgressInput): Promise<Ta
     }));
   } catch (error) {
     if (error instanceof TaskProgressRepositoryError) throw error;
-    console.warn('list task progress failed', error instanceof Error ? error.message : 'unknown');
+    logger.error('list task progress failed', { operation: 'listTaskProgress', courseId: input.courseId, anonymousId: input.anonymousId, phaseIndex: input.phaseIndex, error: toLogError(error) });
     throw new TaskProgressRepositoryError();
   }
 }
@@ -170,7 +173,7 @@ export async function upsertTaskProgress(input: UpsertTaskProgressInput): Promis
     return { taskIndex: row.taskIndex, taskTitle: row.taskTitle, status: normalizeTaskProgressStatus(row.status) };
   } catch (error) {
     if (error instanceof TaskProgressRepositoryError) throw error;
-    console.warn('upsert task progress failed', error instanceof Error ? error.message : 'unknown');
+    logger.error('upsert task progress failed', { operation: 'upsertTaskProgress', courseId: input.courseId, anonymousId: input.anonymousId, phaseIndex: input.phaseIndex, taskIndex: input.taskIndex, error: toLogError(error) });
     throw new TaskProgressRepositoryError();
   }
 }

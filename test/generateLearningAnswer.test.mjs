@@ -133,16 +133,15 @@ test('JSON 解析失败：返回兜底答案（不扣额度路径）', async () 
   }
 });
 
-test('质量校验失败（重试后仍失败）：返回兜底答案', async () => {
+test('校园版：质量审核已取消，AI 返回内容直接接受（不跑质量重试）', async () => {
   resetEnv();
   setEnv();
   const badAnswer = { title: '空内容', summary: '空', keyConcepts: [], lessonSteps: [], examples: [], practice: [], quiz: [], commonMistakes: [], checkpoint: [], resourceSummary: '', references: [] };
   const { calls, restore } = installFetch(() => mockChatResponse(JSON.stringify(badAnswer)));
   try {
     const answer = await generateLearningAnswer(input);
-    assert.ok(answer.notice, '质量拒绝后必须走兜底并带 notice');
-    assert.equal(answer.lessonSteps.length, 0);
-    assert.equal(calls.length, 2, '质量失败触发一次带修正后缀的重试');
+    assert.equal(answer.notice, undefined, '质量审核已取消：不再因内容质量问题走兜底');
+    assert.equal(calls.length, 1, '只调用一次 provider，不做质量重试');
   } finally {
     restore();
     resetEnv();

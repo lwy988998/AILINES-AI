@@ -2,6 +2,9 @@ import { AIClientError, createChatCompletion, getAIRequestTimeoutMs, toSafeAIErr
 import { parseAIJson } from '@/lib/ai/parseAIJson';
 import type { PlanMode } from '@/lib/ai/types';
 import type { SearchResource } from '@/lib/search/resourceTypes';
+import { createLogger } from '@/lib/log';
+
+const logger = createLogger('ai');
 
 const DEFAULT_CONTEXTUAL_CHAT_TIMEOUT_MS = 25_000;
 
@@ -210,7 +213,7 @@ export async function generateContextualLearningAnswer(input: GenerateContextual
     return adaptAnswer(parseAIJson<unknown>(content), safeInput, resources);
   } catch (error) {
     const safeError = error instanceof AIClientError ? error : toSafeAIError(error, 'unknown');
-    console.warn('AI contextual learning fallback', {
+    logger.warn('AI contextual learning fallback', {
       errorType: safeError.type,
       status: safeError.status,
       mode: safeInput.mode,

@@ -3,6 +3,9 @@ import { prisma } from '@/lib/db/prisma';
 import { listCourseProgressByCourseIds } from '@/lib/course/courseProgressRepository';
 import type { CourseHistoryMode } from '@/lib/courseHistory';
 import type { MockPlan, ResourceItem } from '@/lib/mockPlan';
+import { createLogger, toLogError } from '@/lib/log';
+
+const logger = createLogger('course');
 
 const MAX_RESOURCE_DESCRIPTION_LENGTH = 500;
 const MAX_TEXT_LENGTH = 10_000;
@@ -150,7 +153,7 @@ export async function createOrUpdateCourseSnapshot(input: CreateCourseSnapshotIn
     return { courseId: course.id };
   } catch (error) {
     if (error instanceof CourseRepositoryError) throw error;
-    console.warn('create course snapshot failed', error instanceof Error ? error.message : 'unknown');
+    logger.error('create course snapshot failed', { operation: 'createOrUpdateCourseSnapshot', userId: input.userId, anonymousId: input.anonymousId, error: toLogError(error) });
     throw new CourseRepositoryError();
   }
 }
@@ -172,7 +175,7 @@ export async function getCourseWithLatestSnapshot(courseId: string) {
     const [snapshot] = course.snapshots;
     return { course, snapshot };
   } catch (error) {
-    console.warn('get course snapshot failed', error instanceof Error ? error.message : 'unknown');
+    logger.error('get course snapshot failed', { operation: 'getCourseWithLatestSnapshot', courseId, error: toLogError(error) });
     throw new CourseRepositoryError();
   }
 }
@@ -223,7 +226,7 @@ export async function listCoursesForUserOrAnonymous(input: ListCoursesInput) {
     const progressByCourseId = await listCourseProgressByCourseIds(courses.map((course) => course.id));
     return courses.map((course) => ({ ...course, progress: progressByCourseId.get(course.id) || null }));
   } catch (error) {
-    console.warn('list courses failed', error instanceof Error ? error.message : 'unknown');
+    logger.error('list courses failed', { operation: 'listCoursesForUserOrAnonymous', userId: input.userId, anonymousId: input.anonymousId, error: toLogError(error) });
     throw new CourseRepositoryError();
   }
 }
@@ -266,7 +269,7 @@ export async function getCourseOwnedByRequester(input: { courseId: string } & Re
     if (safeAnonymousId && course.anonymousId === safeAnonymousId) return course;
     return null;
   } catch (error) {
-    console.warn('get owned course failed', error instanceof Error ? error.message : 'unknown');
+    logger.error('get owned course failed', { operation: 'getCourseOwnedByRequester', courseId: input.courseId, userId: input.userId, anonymousId: input.anonymousId, error: toLogError(error) });
     throw new CourseRepositoryError();
   }
 }
@@ -283,7 +286,7 @@ export async function deleteCourseForRequester(input: { courseId: string } & Req
     await prisma.course.delete({ where: { id: course.id } });
     return true;
   } catch (error) {
-    console.warn('delete course failed', error instanceof Error ? error.message : 'unknown');
+    logger.error('delete course failed', { operation: 'deleteCourseForRequester', courseId: input.courseId, userId: input.userId, anonymousId: input.anonymousId, error: toLogError(error) });
     throw new CourseRepositoryError();
   }
 }

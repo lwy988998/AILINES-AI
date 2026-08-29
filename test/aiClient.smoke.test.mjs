@@ -3,14 +3,17 @@
 //       失败时以 AIClientError 拒绝（API 层只有成功路径才 incrementUsage，即“失败不扣额度”契约）。
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { register } from 'node:module';
 
-import {
+register(new URL('./alias-loader.mjs', import.meta.url));
+
+const {
   AIClientError,
   createChatCompletion,
   getAIProviderStatusSnapshot,
   getAIRequestTimeoutMs,
   toSafeAIError,
-} from '../lib/ai/aiClient.ts';
+} = await import('../lib/ai/aiClient.ts');
 
 let portCounter = 2000;
 

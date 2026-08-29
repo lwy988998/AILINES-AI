@@ -1,4 +1,7 @@
 import { prisma } from '@/lib/db/prisma';
+import { createLogger, toLogError } from '@/lib/log';
+
+const logger = createLogger('auth');
 
 type AttachAnonymousDataInput = {
   anonymousId?: string | null;
@@ -34,7 +37,7 @@ export async function attachAnonymousDataToUser({ anonymousId, userId }: AttachA
       },
     };
   } catch (error) {
-    console.warn('attach anonymous data failed', error instanceof Error ? error.message : 'unknown');
+    logger.warn('attach anonymous data failed', { operation: 'attachAnonymousDataToUser', anonymousId: safeAnonymousId, userId, error: toLogError(error) });
     return { attached: false, warning: '匿名数据绑定失败，已继续登录' };
   }
 }

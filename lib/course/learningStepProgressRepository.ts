@@ -1,4 +1,7 @@
 import { prisma } from '@/lib/db/prisma';
+import { createLogger, toLogError } from '@/lib/log';
+
+const logger = createLogger('course');
 
 export type LearningStepStatus = 'unset' | 'understood' | 'review';
 
@@ -90,7 +93,7 @@ export async function listLearningStepProgress(input: ListLearningStepProgressIn
     }));
   } catch (error) {
     if (error instanceof LearningStepProgressRepositoryError) throw error;
-    console.warn('list learning step progress failed', error instanceof Error ? error.message : 'unknown');
+    logger.error('list learning step progress failed', { operation: 'listLearningStepProgress', courseId: input.courseId, anonymousId: input.anonymousId, phaseIndex: input.phaseIndex, error: toLogError(error) });
     throw new LearningStepProgressRepositoryError();
   }
 }
@@ -171,7 +174,7 @@ export async function upsertLearningStepProgress(input: UpsertLearningStepProgre
     return { stepIndex: row.stepIndex, stepTitle: row.stepTitle, status: normalizeLearningStepStatus(row.status) };
   } catch (error) {
     if (error instanceof LearningStepProgressRepositoryError) throw error;
-    console.warn('upsert learning step progress failed', error instanceof Error ? error.message : 'unknown');
+    logger.error('upsert learning step progress failed', { operation: 'upsertLearningStepProgress', courseId: input.courseId, anonymousId: input.anonymousId, phaseIndex: input.phaseIndex, stepIndex: input.stepIndex, error: toLogError(error) });
     throw new LearningStepProgressRepositoryError();
   }
 }

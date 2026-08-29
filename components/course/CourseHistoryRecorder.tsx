@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { getOrCreateAnonymousId } from '@/lib/anonymousId';
 import { saveCourseSnapshot } from '@/lib/courseHistory';
 import type { MockPlan } from '@/lib/mockPlan';
+import { log } from '@/lib/log';
 
 const COURSE_SAVE_REQUEST_TIMEOUT_MS = 12_000;
 
@@ -68,7 +69,7 @@ export function CourseHistoryRecorder({ goal, mode, title, summary, source = 'ai
           }
         }
       } catch (error) {
-        console.warn('Course database save failed; local history fallback kept.', error instanceof Error ? error.message : 'unknown');
+        log.warn('Course database save failed; local history fallback kept.', error instanceof Error ? error.message : 'unknown');
         if (!cancelled) {
           setSaveError('课程快照保存失败。当前页面内容仍可查看，你可以稍后重新生成或返回首页。');
           saveCourseSnapshot({ goal, mode, title: localTitle, plan });

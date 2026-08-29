@@ -4,6 +4,10 @@ import { getCurrentUserFromRequest } from '@/lib/auth/currentUser';
 import { buildUnavailableCourseContentNotice, normalizeCoursePlanContent, validateUserVisibleCourseContent } from '@/lib/courseContentQuality';
 import { markCourseContentSource, type CourseContentSource } from '@/lib/courseContentSource';
 import type { MockPlan } from '@/lib/mockPlan';
+import { withRequestLogging } from '@/lib/log-context';
+import { createLogger, toLogError } from '@/lib/log';
+
+const logger = createLogger('api');
 
 function clampPercent(value: number) {
   if (!Number.isFinite(value)) return 0;
@@ -81,7 +85,7 @@ function maxIsoDate(...values: Array<Date | null | undefined>) {
   return new Date(Math.max(...times)).toISOString();
 }
 
-export async function GET(request: NextRequest) {
+export const GET = withRequestLogging(async (request: NextRequest) => {
   try {
     const user = await getCurrentUserFromRequest(request);
     if (!user) return NextResponse.json({ error: '请先登录后查看我的课堂。' }, { status: 401 });
@@ -193,7 +197,7 @@ export async function GET(request: NextRequest) {
       }),
     });
   } catch (error) {
-    console.warn('load my courses failed', error instanceof Error ? error.message : 'unknown');
+    logger.error('load my courses failed', { operation: 'loadMyCourses', error: toLogError(error) });
     return NextResponse.json({ error: '课程加载失败，请刷新后重试。' }, { status: 500 });
   }
-}
+});

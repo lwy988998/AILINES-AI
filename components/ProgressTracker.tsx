@@ -10,6 +10,7 @@ import type { LearningCardProgressItem, LearningCardStatus } from '@/lib/course/
 import type { ProgressStage } from '@/lib/mockProgress';
 import { AilinesGeneratingState } from '@/components/ui/AilinesGeneratingState';
 import { clearProgressState, loadProgressState, saveProgressState } from '@/lib/progressStorage';
+import { log } from '@/lib/log';
 
 type ProgressTrackerProps = {
   goal: string;
@@ -98,7 +99,7 @@ export function ProgressTracker({ goal, mode, courseId, anonymousId: initialAnon
         }
       } catch (error) {
         if (!cancelled) {
-          console.warn('Learning card progress database load failed; using localStorage fallback.', error instanceof Error ? error.message : 'unknown');
+          log.warn('Learning card progress database load failed; using localStorage fallback.', error instanceof Error ? error.message : 'unknown');
           setSyncLabel('已恢复本地学习记录');
         }
       }
@@ -139,7 +140,7 @@ export function ProgressTracker({ goal, mode, courseId, anonymousId: initialAnon
         setSyncLabel('已保存学习状态');
       })
       .catch((error) => {
-        console.warn('Learning card progress database save failed; localStorage fallback kept.', error instanceof Error ? error.message : 'unknown');
+        log.warn('Learning card progress database save failed; localStorage fallback kept.', error instanceof Error ? error.message : 'unknown');
         setSyncLabel('已保留本地学习记录');
       });
   }

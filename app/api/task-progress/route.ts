@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { recomputeCourseProgress } from '@/lib/course/courseProgressRepository';
 import { listTaskProgress, normalizeTaskProgressStatus, upsertTaskProgress } from '@/lib/course/taskProgressRepository';
+import { withRequestLogging } from '@/lib/log-context';
+import { createLogger, toLogError } from '@/lib/log';
+
+const logger = createLogger('api');
 
 function parsePositiveInt(value: string | null) {
   const parsed = Number.parseInt(value || '', 10);
@@ -16,7 +20,7 @@ function optionalString(value: unknown) {
   return typeof value === 'string' && value.trim() ? value.trim() : undefined;
 }
 
-export async function GET(request: NextRequest) {
+export const GET = withRequestLogging(async (request: NextRequest) => {
   const phaseIndex = parsePositiveInt(request.nextUrl.searchParams.get('phaseIndex'));
   const goal = request.nextUrl.searchParams.get('goal')?.trim() || '';
 
@@ -38,9 +42,9 @@ export async function GET(request: NextRequest) {
   } catch {
     return NextResponse.json({ items: [], error: '任务进度加载失败，请稍后重试。' }, { status: 200 });
   }
-}
+});
 
-export async function POST(request: NextRequest) {
+export const POST = withRequestLogging(async (request: NextRequest) => {
   let body: unknown;
 
   try {
@@ -76,7 +80,7 @@ export async function POST(request: NextRequest) {
 
     if (courseId) {
       recomputeCourseProgress({ courseId, anonymousId }).catch((error) => {
-        console.warn('course progress recompute after task progress failed', error instanceof Error ? error.message : 'unknown');
+        logger.error('course progress recompute after task progress failed', { operation: 'recomputeCourseProgress', courseId, anonymousId, error: toLogError(error) });
       });
     }
 
@@ -84,4 +88,4 @@ export async function POST(request: NextRequest) {
   } catch {
     return NextResponse.json({ error: '任务进度保存失败，请稍后重试。' }, { status: 500 });
   }
-}
+});

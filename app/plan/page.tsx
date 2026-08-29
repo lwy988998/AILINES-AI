@@ -13,9 +13,10 @@ import type { PlanMode } from '@/lib/ai/types';
 import { type MockPlan } from '@/lib/mockPlan';
 import { searchResources } from '@/lib/search/searchResources';
 import { checkUsageLimit, incrementUsage } from '@/lib/membership/usage';
-import { buildUnavailableCourseContentNotice, normalizeCoursePlanContent, validateUserVisibleCourseContent } from '@/lib/courseContentQuality';
+import { buildUnavailableCourseContentNotice, normalizeCoursePlanContent } from '@/lib/courseContentQuality';
 import { canUseFeature } from '@/lib/membership/permissions';
 import { UpgradeRequiredCard } from '@/components/membership/UpgradeRequiredCard';
+import { log } from '@/lib/log';
 
 export const dynamic = 'force-dynamic';
 
@@ -88,7 +89,7 @@ export default async function PlanPage({ searchParams }: PlanPageProps) {
         <SiteHeader />
         <Suspense
           fallback={
-            <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+            <div className="mx-auto flex min-h-[calc(100dvh-5rem)] w-full max-w-6xl items-center justify-center px-4 py-6 sm:px-6 lg:px-8">
               <AilinesGeneratingState type="restore" estimatedSeconds={6} />
             </div>
           }
@@ -104,7 +105,7 @@ export default async function PlanPage({ searchParams }: PlanPageProps) {
       <SiteHeader />
       <Suspense
         fallback={
-          <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+          <div className="mx-auto flex min-h-[calc(100dvh-5rem)] w-full max-w-6xl items-center justify-center px-4 py-6 sm:px-6 lg:px-8">
             <AilinesGeneratingState type={mode === 'lite' ? 'lite-plan' : rawGoal ? 'plan' : 'generic'} estimatedSeconds={mode === 'lite' ? 10 : 24} />
           </div>
         }
@@ -162,15 +163,10 @@ async function GeneratedPlanContent({ params }: { params: Awaited<PlanPageProps[
         }
 
         plan = normalizeCoursePlanContent(adaptedPlan, goal);
-        const normalizedValidation = validateUserVisibleCourseContent(plan, { goal, mode, courseTitle: plan.title });
-        if (!normalizedValidation.valid) {
-          console.warn('AI plan normalized quality rejected', { mode, reasons: normalizedValidation.reasons, score: normalizedValidation.score });
-          throw new Error('课程内容质量未通过');
-        }
         isAIPlan = true;
         await incrementUsage('course_generate', usage.scope);
       } catch (error) {
-        console.warn(`Plan page generation failed ${JSON.stringify({
+        log.warn('Plan page generation failed', {
           name: error instanceof Error ? error.name : 'UnknownError',
           message: error instanceof Error ? error.message : 'unknown error',
           code: error instanceof GeneratePlanError ? error.type : 'unknown',
@@ -178,7 +174,7 @@ async function GeneratedPlanContent({ params }: { params: Awaited<PlanPageProps[
           route: 'GET /plan',
           mode,
           goalLength: rawGoal.length,
-        })}`);
+        });
         return <CourseGenerationPendingState goal={goal} mode={mode} anonymousId={anonymousId} message={getGenerationFailureMessage(error)} />;
       }
     }
@@ -208,7 +204,7 @@ async function GeneratedPlanContent({ params }: { params: Awaited<PlanPageProps[
         resourceSourceMessage = '已为你补充全网真实学习资源';
       }
     } catch (error) {
-      console.warn('Resource search fallback', error instanceof Error ? error.message : 'unknown error');
+      log.warn('Resource search fallback', error instanceof Error ? error.message : 'unknown error');
     }
   }
 

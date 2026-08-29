@@ -7,7 +7,7 @@ type ResourcesSectionProps = {
 
 export function ResourcesSection({ resources }: ResourcesSectionProps) {
   return (
-    <section className="rounded-3xl border border-sky-100 bg-white p-6 shadow-sm shadow-sky-900/5 sm:p-8">
+    <section className="min-w-0 rounded-3xl border border-sky-100 bg-white p-6 shadow-sm shadow-sky-900/5 sm:p-8">
       <div className="mb-6">
         <p className="text-sm font-semibold text-sky-700">开源资源</p>
         <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-950">先用免费资源建立能力闭环</h2>
@@ -28,7 +28,7 @@ export function ResourcesSection({ resources }: ResourcesSectionProps) {
               href={resource.href}
               target="_blank"
               rel="noreferrer"
-              className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm font-semibold text-sky-800 transition hover:bg-sky-100 focus:outline-none focus:ring-4 focus:ring-sky-100"
+              className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 break-words rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm font-semibold text-sky-800 transition hover:bg-sky-100 focus:outline-none focus:ring-4 focus:ring-sky-100"
             >
               查看资源
               <ExternalLink className="h-4 w-4" />

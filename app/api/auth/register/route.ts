@@ -4,6 +4,10 @@ import { attachAnonymousDataToUser } from '@/lib/auth/attachAnonymousDataToUser'
 import { hashPassword } from '@/lib/auth/password';
 import { createSession, setSessionCookie } from '@/lib/auth/session';
 import { prisma } from '@/lib/db/prisma';
+import { withRequestLogging } from '@/lib/log-context';
+import { createLogger, toLogError } from '@/lib/log';
+
+const logger = createLogger('api');
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -23,7 +27,7 @@ function safeAttachWarning(warning?: string) {
   return warning ? '部分临时学习数据未能合并，可稍后在我的课堂查看。' : undefined;
 }
 
-export async function POST(request: NextRequest) {
+export const POST = withRequestLogging(async (request: NextRequest) => {
   let body: unknown;
   try {
     body = await request.json();
@@ -62,7 +66,7 @@ export async function POST(request: NextRequest) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
       return NextResponse.json({ error: '该邮箱已注册，请直接登录。' }, { status: 409 });
     }
-    console.warn('register failed', error instanceof Error ? error.message : 'unknown');
+    logger.error('register failed', { operation: 'register', emailLength: email.length, anonymousId, error: toLogError(error) });
     return NextResponse.json({ error: '注册未完成，请检查信息后重试。' }, { status: 500 });
   }
-}
+});

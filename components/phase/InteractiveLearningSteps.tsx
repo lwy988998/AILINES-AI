@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircle2, RotateCcw } from 'lucide-react';
 import { getOrCreateAnonymousId } from '@/lib/anonymousId';
 import type { PhaseStep } from '@/lib/mockPhaseDetail';
+import { log } from '@/lib/log';
 
 type UnderstandingStatus = 'unset' | 'understood' | 'review';
 
@@ -130,7 +131,7 @@ export function InteractiveLearningSteps({ steps, goal, mode = 'deep', courseId,
         }
       } catch (error) {
         if (!cancelled) {
-          console.warn('Learning step progress database load failed; using localStorage fallback.', error instanceof Error ? error.message : 'unknown');
+          log.warn('Learning step progress database load failed; using localStorage fallback.', error instanceof Error ? error.message : 'unknown');
           setSyncLabel('已保留本地学习状态');
         }
       }
@@ -182,7 +183,7 @@ export function InteractiveLearningSteps({ steps, goal, mode = 'deep', courseId,
       })
       .catch((error) => {
         if (latestSaveRef.current[index] === version) {
-          console.warn('Learning step progress database save failed; localStorage fallback kept.', error instanceof Error ? error.message : 'unknown');
+          log.warn('Learning step progress database save failed; localStorage fallback kept.', error instanceof Error ? error.message : 'unknown');
           setSyncLabel('已保留本地学习状态');
         }
       });
@@ -204,14 +205,14 @@ export function InteractiveLearningSteps({ steps, goal, mode = 'deep', courseId,
   }
 
   return (
-    <section className="rounded-3xl border border-sky-100 bg-white p-5 shadow-sm shadow-sky-900/5 sm:p-8">
+    <section className="min-w-0 rounded-3xl border border-sky-100 bg-white p-5 shadow-sm shadow-sky-900/5 sm:p-8">
       <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div>
+        <div className="min-w-0">
           <p className="text-sm font-semibold text-sky-700">阶段分步学习</p>
           <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-950">AILINES AI 分步讲解</h2>
           <p className="mt-3 text-sm leading-6 text-slate-600">先听懂这一步在解决什么，再看例子，最后用行动和检查点确认掌握。</p>
         </div>
-        <div className="rounded-2xl border border-sky-100 bg-sky-50 p-4 lg:min-w-72">
+        <div className="min-w-0 rounded-2xl border border-sky-100 bg-sky-50 p-4 lg:min-w-72">
           <p className="text-sm font-semibold text-sky-900">学习掌握：{understoodCount}/{totalCount} 已理解 · {reviewCount} 个需要复习</p>
           <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-white">
             <div className="h-full rounded-full bg-sky-700 transition-all duration-300" style={{ width: `${progressPercent}%` }} />
@@ -229,14 +230,14 @@ export function InteractiveLearningSteps({ steps, goal, mode = 'deep', courseId,
           const explanation = isNonEmptyText(step.explanation) ? step.explanation : '先理解本步骤的核心概念，再通过一个小练习把它转化为可检查的能力。';
 
           return (
-            <article key={`${title}-${index}`} className={`rounded-2xl border p-5 transition ${isUnderstood ? 'border-emerald-200 bg-emerald-50/60' : needsReview ? 'border-amber-200 bg-amber-50/60' : 'border-slate-200 bg-slate-50'}`}>
+            <article key={`${title}-${index}`} className={`min-w-0 rounded-2xl border p-5 transition ${isUnderstood ? 'border-emerald-200 bg-emerald-50/60' : needsReview ? 'border-amber-200 bg-amber-50/60' : 'border-slate-200 bg-slate-50'}`}>
               <div className="flex flex-col gap-4 md:flex-row md:items-start">
                 <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white ${isUnderstood ? 'bg-emerald-600' : needsReview ? 'bg-amber-600' : 'bg-sky-700'}`}>
                   {isUnderstood ? <CheckCircle2 className="h-5 w-5" /> : index + 1}
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                    <div>
+                    <div className="min-w-0">
                       <p className="text-xs font-semibold uppercase tracking-wide text-sky-700">Step {index + 1}</p>
                       <h3 className="mt-1 break-words text-xl font-semibold text-slate-950">{title}</h3>
                     </div>
@@ -307,7 +308,7 @@ export function InteractiveLearningSteps({ steps, goal, mode = 'deep', courseId,
       </div>
 
       {commonMistakes.length > 0 ? (
-        <div className="mt-6 rounded-2xl border border-amber-100 bg-amber-50 p-4">
+        <div className="mt-6 min-w-0 rounded-2xl border border-amber-100 bg-amber-50 p-4">
           <p className="text-sm font-semibold text-amber-800">常见错误</p>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-amber-900">
             {commonMistakes.map((item) => <li key={item}>{item}</li>)}

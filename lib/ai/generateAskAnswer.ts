@@ -2,6 +2,9 @@ import { AIClientError, createChatCompletion, getAIRequestTimeoutMs, toSafeAIErr
 import { createAskPromptMessages } from '@/lib/ai/askPrompt';
 import { parseAIJson } from '@/lib/ai/parseAIJson';
 import type { PlanMode } from '@/lib/ai/types';
+import { createLogger } from '@/lib/log';
+
+const logger = createLogger('ai');
 
 const DEFAULT_ASK_TIMEOUT_MS = 25_000;
 
@@ -82,7 +85,7 @@ export async function generateAskAnswerWithAI(goal: string, question: string, mo
     return answer;
   } catch (error) {
     const safeError = error instanceof AIClientError ? error : toSafeAIError(error, 'unknown');
-    console.warn('AI ask fallback', {
+    logger.warn('AI ask fallback', {
       errorType: safeError.type,
       status: safeError.status,
       mode: safeMode,

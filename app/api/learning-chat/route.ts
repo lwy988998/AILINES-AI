@@ -7,6 +7,10 @@ import { getCurrentUserFromRequest } from '@/lib/auth/currentUser';
 import { canUseFeature } from '@/lib/membership/permissions';
 import { checkUsageLimit, incrementUsage } from '@/lib/membership/usage';
 import { applyChargeToUsage, shouldChargeAssistantChat } from '@/lib/membership/billing';
+import { createLogger, toLogError } from '@/lib/log';
+import { withRequestLogging } from '@/lib/log-context';
+
+const logger = createLogger('api');
 
 export const dynamic = 'force-dynamic';
 
@@ -75,12 +79,12 @@ async function searchResourcesSafely(query: string): Promise<SearchResource[]> {
 
     return result.resources.slice(0, 5);
   } catch (error) {
-    console.warn('Learning chat resource search fallback', error instanceof Error ? error.message : 'unknown error');
+    logger.warn('Learning chat resource search fallback', { error: toLogError(error) });
     return [];
   }
 }
 
-export async function POST(request: NextRequest) {
+export const POST = withRequestLogging(async (request: NextRequest) => {
   try {
     const rawBody = await request.json().catch(() => ({})) as ChatBody;
     const question = sanitizeText(rawBody.question, 1200);
@@ -132,10 +136,10 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ ...safeAnswer, usage: { ...usage, ...applyChargeToUsage(usage, charged) } });
   } catch (error) {
-    console.warn('Learning chat fallback response', error instanceof Error ? error.message : 'unknown error');
+    logger.warn('Learning chat fallback response', { error: toLogError(error) });
     return NextResponse.json({
       answer: '回答暂未生成完成。你可以稍后重试，或把问题补充得更具体后再次发送。',
       references: [],
     });
   }
-}
+});

@@ -2,6 +2,9 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { GeneratedPlan, PlanMode } from '@/lib/ai/types';
+import { createLogger, toLogError } from '@/lib/log';
+
+const logger = createLogger('plan');
 
 const CACHE_DIR = path.join(process.cwd(), 'data', 'ai-plan-cache');
 const DEFAULT_CACHE_TTL_SECONDS = 604_800;
@@ -138,6 +141,6 @@ export async function writeCachedPlan(goal: string, mode: PlanMode = 'deep', pla
 
     await writeFile(getCacheFilePath(goal, mode), JSON.stringify(cachedPlan, null, 2), 'utf8');
   } catch (error) {
-    console.warn('AI plan cache write failed', error instanceof Error ? error.message : 'unknown error');
+    logger.warn('AI plan cache write failed', { error: toLogError(error) });
   }
 }

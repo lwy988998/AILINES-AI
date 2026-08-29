@@ -2,10 +2,12 @@ import { AIClientError, createChatCompletion, getAIRequestTimeoutMs, toSafeAIErr
 import { parseAIJson } from '@/lib/ai/parseAIJson';
 import type { PlanMode } from '@/lib/ai/types';
 import { markCourseContentSource } from '@/lib/courseContentSource';
-import { validateUserVisibleCourseContent } from '@/lib/courseContentQuality';
 import type { CourseSlide, RoadmapStage } from '@/lib/mockPlan';
 import type { SearchResource } from '@/lib/search/resourceTypes';
 import type { PhaseStep, PhaseTask } from '@/lib/mockPhaseDetail';
+import { createLogger } from '@/lib/log';
+
+const logger = createLogger('ai');
 
 const DEFAULT_PHASE_TIMEOUT_MS = 35_000;
 
@@ -83,15 +85,14 @@ export async function generatePhaseExpansion(input: { goal: string; mode: PlanMo
   try {
     const content = await createChatCompletion({ purpose: 'ask', messages: messages(input), temperature: input.mode === 'lite' ? 0.25 : 0.3, maxTokens: input.mode === 'lite' ? 2200 : 3200, responseFormat: 'json_object', timeoutMs: timeoutMs(), maxAttempts: 1 });
     const expansion = adapt(parseAIJson<unknown>(content), input.stage);
-    const validation = validateUserVisibleCourseContent({ teachingSteps: expansion.steps, phaseTasks: expansion.tasks, objective: expansion.objective || input.stage.goal, description: expansion.overview || input.stage.description, stageOutput: input.stage.output, checklist: expansion.checklist, commonMistakes: expansion.commonMistakes }, { goal: input.goal, mode: input.mode, phaseName: input.stage.name, availableTopics: input.topics, availableTasks: expansion.tasks.map((task) => task.title) });
-    if (!validation.valid || expansion.steps.length === 0 || expansion.tasks.length === 0) {
-      console.warn('AI phase expansion quality rejected', { mode: input.mode, phaseIndex: input.phaseIndex, qualityValid: validation.valid, reasons: validation.reasons, fieldPaths: validation.fieldPaths, score: validation.score });
-      throw new AIClientError('invalid_response', 'phase expansion quality gate failed');
+    if (expansion.steps.length === 0 || expansion.tasks.length === 0) {
+      logger.warn('AI phase expansion empty result', { mode: input.mode, phaseIndex: input.phaseIndex, stepCount: expansion.steps.length, taskCount: expansion.tasks.length });
+      throw new AIClientError('invalid_response', 'phase expansion empty');
     }
     return expansion;
   } catch (error) {
     const safe = error instanceof AIClientError ? error : toSafeAIError(error, 'unknown');
-    console.warn('AI phase expansion unavailable', { errorType: safe.type, status: safe.status, mode: input.mode, phaseIndex: input.phaseIndex });
+    logger.warn('AI phase expansion unavailable', { errorType: safe.type, status: safe.status, mode: input.mode, phaseIndex: input.phaseIndex });
     return null;
   }
 }

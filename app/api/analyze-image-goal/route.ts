@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { AIClientError, createChatCompletion, getAIRequestTimeoutMs, toSafeAIError } from '@/lib/ai/aiClient';
 import { parseAIJson } from '@/lib/ai/parseAIJson';
 import type { PlanMode } from '@/lib/ai/types';
+import { createLogger, toLogError } from '@/lib/log';
+import { withRequestLogging } from '@/lib/log-context';
+
+const logger = createLogger('api');
 
 const DEFAULT_IMAGE_TIMEOUT_MS = 25_000;
 const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
@@ -58,16 +62,17 @@ function isValidAnalysis(value: unknown): value is ImageGoalAnalysis {
 
 function logImageFallback(error: unknown, mode: PlanMode, promptLength: number, imageBytes?: number) {
   const safeError = error instanceof AIClientError ? error : toSafeAIError(error, 'unknown');
-  console.warn('Image goal analysis fallback', {
+  logger.warn('Image goal analysis fallback', {
     errorType: safeError.type,
     status: safeError.status,
     mode,
     promptLength,
     imageBytes,
+    error: toLogError(safeError),
   });
 }
 
-export async function POST(request: NextRequest) {
+export const POST = withRequestLogging(async (request: NextRequest) => {
   let formData: FormData;
 
   try {
@@ -146,8 +151,8 @@ export async function POST(request: NextRequest) {
     logImageFallback(error, mode, prompt.length, image.size);
     return createFallbackResponse(prompt, mode);
   }
-}
+});
 
-export async function GET() {
+export const GET = withRequestLogging(async () => {
   return NextResponse.json({ error: '请求方式不支持。' }, { status: 405 });
-}
+});

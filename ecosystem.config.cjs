@@ -10,6 +10,12 @@ module.exports = {
       autorestart: true,
       max_memory_restart: '1G',
       time: true,
+      out_file: './logs/ailines-ai-out.log',
+      error_file: './logs/ailines-ai-err.log',
+      log_date_format: 'YYYY-MM-DD HH:mm:ss',
+      max_size: '50M',
+      retain: '10',
+      combine_logs: true,
       env: {
         NODE_ENV: 'production',
         PORT: '3000',
