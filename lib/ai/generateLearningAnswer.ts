@@ -254,7 +254,7 @@ export async function generateLearningAnswer(input: GenerateLearningAnswerInput)
       purpose: 'ask',
       messages: createLearningPromptMessages(safeInput, resourceBriefs),
       temperature: safeInput.mode === 'lite' ? 0.25 : 0.3,
-      maxTokens: safeInput.mode === 'lite' ? 2400 : 3800,
+      maxTokens: safeInput.mode === 'lite' ? 4000 : 6000,
       responseFormat: 'json_object',
       timeoutMs: getLearningTimeoutMs(),
       maxAttempts: 1,

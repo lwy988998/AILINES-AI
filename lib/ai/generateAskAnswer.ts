@@ -71,7 +71,7 @@ export async function generateAskAnswerWithAI(goal: string, question: string, mo
       purpose: 'ask',
       messages: createAskPromptMessages(safeGoal, safeQuestion, safeMode),
       temperature: safeMode === 'lite' ? 0.25 : 0.3,
-      maxTokens: safeMode === 'lite' ? 700 : 1100,
+      maxTokens: safeMode === 'lite' ? 1500 : 2000,
       responseFormat: 'json_object',
       timeoutMs: getAskTimeoutMs(),
     });

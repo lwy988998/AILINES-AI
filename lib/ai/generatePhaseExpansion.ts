@@ -84,7 +84,7 @@ function adapt(raw: unknown, stage: RoadmapStage): PhaseExpansion {
 
 export async function generatePhaseExpansion(input: { goal: string; mode: PlanMode; phaseIndex: number; stage: RoadmapStage; topics: string[]; resources: SearchResource[] }): Promise<PhaseExpansion | null> {
   try {
-    const content = await createChatCompletion({ purpose: 'ask', messages: messages(input), temperature: input.mode === 'lite' ? 0.25 : 0.3, maxTokens: input.mode === 'lite' ? 2200 : 3200, responseFormat: 'json_object', timeoutMs: timeoutMs(), maxAttempts: 1 });
+    const content = await createChatCompletion({ purpose: 'ask', messages: messages(input), temperature: input.mode === 'lite' ? 0.25 : 0.3, maxTokens: input.mode === 'lite' ? 3600 : 5200, responseFormat: 'json_object', timeoutMs: timeoutMs(), maxAttempts: 1 });
     const expansion = adapt(parseAIJson<unknown>(content), input.stage);
     const validation = validateUserVisibleCourseContent({ teachingSteps: expansion.steps, phaseTasks: expansion.tasks, objective: expansion.objective || input.stage.goal, description: expansion.overview || input.stage.description, stageOutput: input.stage.output, checklist: expansion.checklist, commonMistakes: expansion.commonMistakes }, { goal: input.goal, mode: input.mode, phaseName: input.stage.name, availableTopics: input.topics, availableTasks: expansion.tasks.map((task) => task.title) });
     if (!validation.valid || expansion.steps.length === 0 || expansion.tasks.length === 0) {

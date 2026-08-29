@@ -205,7 +205,7 @@ export async function generateContextualLearningAnswer(input: GenerateContextual
       purpose: 'ask',
       messages: createPromptMessages(safeInput, normalizeResources(resources)),
       temperature: safeInput.mode === 'lite' ? 0.25 : 0.3,
-      maxTokens: safeInput.mode === 'lite' ? 1100 : 1800,
+      maxTokens: safeInput.mode === 'lite' ? 2400 : 3200,
       responseFormat: 'json_object',
       timeoutMs: getContextualChatTimeoutMs(),
     });
