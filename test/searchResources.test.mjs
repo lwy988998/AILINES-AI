@@ -14,7 +14,7 @@ register(new URL('./alias-loader.mjs', import.meta.url));
 const { detectLearningDomain } = await import('../lib/learningDomain.ts');
 const { ResourceSearchError, searchResources } = await import('../lib/search/searchResources.ts');
 
-const ENV_KEYS = ['SEARCH_PROVIDER', 'SEARCH_FALLBACK_PROVIDER', 'TAVILY_API_KEY', 'BOCHA_API_KEY', 'BOCHA_BASE_URL'];
+const ENV_KEYS = ['SEARCH_PROVIDER', 'SEARCH_FALLBACK_PROVIDER', 'TAVILY_API_KEY', 'BOCHA_API_KEY', 'BOCHA_API_KEY_BACKUP', 'BOCHA_BASE_URL'];
 
 function resetEnv() {
   for (const key of ENV_KEYS) delete process.env[key];
@@ -25,6 +25,7 @@ function setEnv() {
   process.env.SEARCH_FALLBACK_PROVIDER = 'bocha';
   process.env.TAVILY_API_KEY = 'tk-test';
   process.env.BOCHA_API_KEY = 'bk-test';
+  process.env.BOCHA_API_KEY_BACKUP = 'bk-backup-test';
   process.env.BOCHA_BASE_URL = 'http://127.0.0.1:5999';
 }
 
@@ -54,7 +55,12 @@ function installFetch(handler) {
   const calls = [];
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (url, init) => {
-    const record = { url: String(url), body: init?.body ? JSON.parse(String(init.body)) : null };
+    const headers = init?.headers ?? {};
+    const record = {
+      url: String(url),
+      body: init?.body ? JSON.parse(String(init.body)) : null,
+      auth: headers.Authorization ?? headers.authorization ?? null,
+    };
     calls.push(record);
     return handler(record, calls.length);
   };
@@ -135,4 +141,51 @@ test('主 provider 成功：返回资源且不触发 fallback', async () => {
     restore();
     resetEnv();
   }
+});
+
+test('Bocha 主 key 额度不足：自动切换备用 key 重试成功', async () => {
+  resetEnv();
+  setEnv();
+  const { searchBocha, BochaQuotaError } = await import('../lib/search/bochaClient.ts');
+  const authorizations = [];
+  const { calls, restore } = installFetch((record) => {
+    authorizations.push(record.auth);
+    if (calls.length === 1) {
+      return new Response(JSON.stringify({ error: { message: 'Insufficient Balance' } }), {
+        status: 402,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    return bochaOkResponse();
+  });
+  try {
+    const results = await searchBocha('咖啡拉花');
+    assert.ok(results.length > 0, '切到备用 key 后应返回结果');
+    assert.equal(calls.length, 2, '主 key 失败后应重试备用 key');
+    assert.equal(authorizations[0], 'Bearer bk-test');
+    assert.equal(authorizations[1], 'Bearer bk-backup-test');
+  } finally {
+    restore();
+    resetEnv();
+  }
+});
+
+test('Bocha 全部 key 额度不足：抛出 BochaQuotaError', async () => {
+  resetEnv();
+  setEnv();
+  const { searchBocha, BochaQuotaError } = await import('../lib/search/bochaClient.ts');
+  const { calls, restore } = installFetch(() => new Response(JSON.stringify({ error: { code: 'quota' } }), { status: 429 }));
+  try {
+    await assert.rejects(searchBocha('咖啡拉花'), BochaQuotaError);
+    assert.equal(calls.length, 2, '主 key 与备用 key 都应被尝试');
+  } finally {
+    restore();
+    resetEnv();
+  }
+});
+
+test('Bocha 无任何 key：抛出 key missing 错误', async () => {
+  resetEnv();
+  const { searchBocha } = await import('../lib/search/bochaClient.ts');
+  await assert.rejects(searchBocha('咖啡拉花'), /key missing/);
 });

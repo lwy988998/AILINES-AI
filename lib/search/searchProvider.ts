@@ -32,7 +32,13 @@ export function normalizeSearchProvider(value: string | undefined, fallback: Sea
 }
 
 export function hasProviderKey(provider: SearchProvider) {
-  if (provider === 'bocha') return Boolean(process.env.BOCHA_API_KEY?.trim());
+  if (provider === 'bocha') {
+    return Boolean(
+      process.env.BOCHA_API_KEY?.trim() ||
+        process.env.BOCHA_API_KEY_BACKUP?.trim() ||
+        process.env.BOCHA_API_KEY_SECONDARY?.trim(),
+    );
+  }
   return Boolean(process.env.TAVILY_API_KEY?.trim());
 }
 

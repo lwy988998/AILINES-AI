@@ -163,3 +163,43 @@ test('搜索资源为空（搜索全部失败降级）：主体生成仍可继�
     resetEnv();
   }
 });
+
+test('references 标题含「基础课程」等真实标题词：不误判为泛化内容，生成成功', async () => {
+  resetEnv();
+  setEnv();
+  const resources = [
+    {
+      title: '咖啡拉花基础课程 - B站',
+      source: 'B站',
+      description: '奶泡打发和拉花练习资料',
+      url: 'https://example.com/latte-1',
+      type: 'video',
+    },
+    {
+      title: '奶泡打发从零到入门教程',
+      source: '示例站',
+      description: '奶泡温度与蒸汽棒操作说明',
+      url: 'https://example.com/milk-1',
+      type: 'article',
+    },
+  ];
+  const answerWithRealTitles = {
+    ...validAnswer,
+    references: [
+      { title: '咖啡拉花基础课程 - B站', source: 'B站', url: 'https://example.com/latte-1', type: 'video' },
+      { title: '奶泡打发从零到入门教程', source: '示例站', url: 'https://example.com/milk-1', type: 'article' },
+    ],
+  };
+  const { calls, restore } = installFetch(() => mockChatResponse(JSON.stringify(answerWithRealTitles)));
+  try {
+    const answer = await generateLearningAnswer({ ...input, resources });
+    assert.equal(answer.notice, undefined, 'references 标题含「基础课程」不应导致质量拒绝');
+    assert.equal(answer.lessonSteps.length, 4);
+    assert.equal(answer.references.length, 2, '真实搜索资源对应的引用应被保留');
+    assert.equal(answer.references[0].title, '咖啡拉花基础课程 - B站');
+    assert.equal(calls.length, 1, '不应触发重试');
+  } finally {
+    restore();
+    resetEnv();
+  }
+});

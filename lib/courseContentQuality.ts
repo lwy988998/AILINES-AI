@@ -344,6 +344,7 @@ function collectValidationTexts(content: unknown): string[] {
 
 export function summarizeCourseQualityIssues(content: unknown) {
   const genericHits = collectValidationTextHits(content)
+    .filter((hit) => !/\.references\b/.test(hit.path))
     .filter((hit) => isGenericCourseText(hit.text) || GENERIC_COURSE_PHRASES.some((phrase) => hit.text.toLowerCase().includes(phrase.toLowerCase())))
     .slice(0, 12)
     .map((hit) => ({ path: hit.path, length: hit.text.length }));
@@ -415,7 +416,11 @@ export function validateUserVisibleCourseContent(content: unknown, context: Cour
   const joined = texts.join('\n');
   const keywords = contextKeywords(context);
   const visibleTextCount = texts.length;
-  const genericHits = hits.filter((hit) => isGenericCourseText(hit.text) || GENERIC_COURSE_PHRASES.some((phrase) => hit.text.toLowerCase().includes(phrase.toLowerCase())));
+  // references 是真实搜索结果的参考资料标题/来源，不参与“泛化内容”判定，
+  // 避免「基础课程」「demo」等真实标题词被误判为禁用短语导致生成失败。
+  const genericHits = hits
+    .filter((hit) => !/\.references\b/.test(hit.path))
+    .filter((hit) => isGenericCourseText(hit.text) || GENERIC_COURSE_PHRASES.some((phrase) => hit.text.toLowerCase().includes(phrase.toLowerCase())));
   const fatalGenericHits = genericHits.filter((hit) => !/\.(slides|mindMap|resources)\b/.test(hit.path) && hit.text.length >= 10);
   const keywordHits = keywordHitCount(joined, keywords);
   const uniqueCount = new Set(texts.map(normalizeForCompare).filter(Boolean)).size;
