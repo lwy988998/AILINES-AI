@@ -13,7 +13,7 @@ export function PlanHeader({ goal, title, duration, summary, modeLabel, modeDesc
   return (
     <section className="overflow-hidden rounded-3xl border border-sky-100 bg-white p-5 shadow-sm shadow-sky-900/5 sm:p-8">
       <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-end">
-        <div>
+        <div className="min-w-0">
           <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-sky-50 px-3 py-2 text-sm font-medium text-sky-800">
             <Sparkles className="h-4 w-4" />
             静态学习方案

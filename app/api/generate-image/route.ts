@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { ImageGenerationError, generateImage } from '@/lib/ai/generateImage';
 import { getCurrentUserFromRequest } from '@/lib/auth/currentUser';
 import { checkUsageLimit, incrementUsage } from '@/lib/membership/usage';
+import { createLogger, toLogError } from '@/lib/log';
+import { withRequestLogging } from '@/lib/log-context';
+
+const logger = createLogger('api');
 
 const MAX_PROMPT_LENGTH = 2_000;
 
@@ -9,7 +13,7 @@ function optionalString(value: unknown) {
   return typeof value === 'string' && value.trim() ? value.trim() : undefined;
 }
 
-export async function POST(request: NextRequest) {
+export const POST = withRequestLogging(async (request: NextRequest) => {
   let body: unknown;
 
   try {
@@ -58,10 +62,11 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     const safeError = error instanceof ImageGenerationError ? error : new ImageGenerationError();
-    console.warn('generate image api fallback', {
+    logger.error('generate image api fallback', {
       errorType: safeError.type,
       status: safeError.status,
       promptLength: prompt.length,
+      error: toLogError(safeError),
     });
 
     return NextResponse.json({
@@ -69,8 +74,8 @@ export async function POST(request: NextRequest) {
       message: '图片生成未完成。你可以稍后重试，或调整描述后再次生成。',
     }, { status: 200 });
   }
-}
+});
 
-export async function GET() {
+export const GET = withRequestLogging(async () => {
   return NextResponse.json({ error: '请求方式不支持。' }, { status: 405 });
-}
+});

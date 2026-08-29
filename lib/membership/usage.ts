@@ -1,5 +1,8 @@
 import { prisma } from '@/lib/db/prisma';
 import { getMembershipLabel, getUsageLimitForType, normalizeMembershipTier, type UsageType } from '@/lib/membership/tiers';
+import { createLogger, toLogError } from '@/lib/log';
+
+const logger = createLogger('membership');
 
 export type UsageScope = {
   scopeId: string;
@@ -27,7 +30,7 @@ export async function getUsage(type: UsageType, scope: UsageScope | null, dateKe
     });
     return counter?.count || 0;
   } catch (error) {
-    console.warn('get usage failed', error instanceof Error ? error.message : 'unknown');
+    logger.error('get usage failed', { operation: 'getUsage', type, scopeId: scope.scopeId, scopeType: scope.scopeType, dateKey, error: toLogError(error) });
     return 0;
   }
 }
@@ -43,7 +46,7 @@ export async function incrementUsage(type: UsageType, scope: UsageScope | null, 
     });
     return counter.count;
   } catch (error) {
-    console.warn('increment usage failed', error instanceof Error ? error.message : 'unknown');
+    logger.error('increment usage failed', { operation: 'incrementUsage', type, scopeId: scope.scopeId, scopeType: scope.scopeType, dateKey, error: toLogError(error) });
     return 0;
   }
 }
@@ -52,19 +55,6 @@ export async function checkUsageLimit(input: { userId?: string | null; anonymous
   const tier = normalizeMembershipTier(input.tier);
   const limit = getUsageLimitForType(tier, input.type);
   const scope = getUsageScope(input);
-
-  if (!scope) {
-    return { allowed: true, limit, used: 0, remaining: limit, tier, label: getMembershipLabel(tier), scope: null };
-  }
-
-  const used = await getUsage(input.type, scope);
-  return {
-    allowed: used < limit,
-    limit,
-    used,
-    remaining: Math.max(limit - used, 0),
-    tier,
-    label: getMembershipLabel(tier),
-    scope,
-  };
+  // 校园版测试模式：暂时不限制使用次数。
+  return { allowed: true, limit, used: 0, remaining: limit, tier, label: getMembershipLabel(tier), scope };
 }

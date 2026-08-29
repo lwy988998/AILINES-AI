@@ -1,4 +1,7 @@
 import { AIClientError, toSafeAIError } from '@/lib/ai/aiClient';
+import { createLogger } from '@/lib/log';
+
+const logger = createLogger('ai');
 
 const DEFAULT_IMAGE_TIMEOUT_MS = 45_000;
 const MAX_PROMPT_LENGTH = 2_000;
@@ -74,7 +77,7 @@ export function getImageGenerationProviders(): ImageProviderConfig[] {
 }
 
 function logMissingProviderConfig() {
-  console.warn('image provider config summary', {
+  logger.warn('image provider config summary', {
     grokApiKey: envValue('GROK_IMAGE_API_KEY') ? 'set' : 'missing',
     grokBaseUrl: envValue('GROK_IMAGE_BASE_URL') ? 'set' : 'missing',
     grokModel: envValue('GROK_IMAGE_MODEL') ? 'set' : 'missing',
@@ -131,7 +134,7 @@ function getEndpointSummary(endpoint: string) {
 
 function logImageFailure(provider: ImageProviderConfig, error: AIClientError, promptLength: number, endpoint?: string) {
   const endpointSummary = endpoint ? getEndpointSummary(endpoint) : undefined;
-  console.warn('image provider failed', {
+  logger.warn('image provider failed', {
     provider: provider.id,
     errorType: error.type,
     status: error.status,
@@ -142,7 +145,7 @@ function logImageFailure(provider: ImageProviderConfig, error: AIClientError, pr
 }
 
 function logImageProviderSkipped(providerId: 'grok' | 'gpt') {
-  console.info('image provider skipped due to missing config', { provider: providerId });
+  logger.info('image provider skipped due to missing config', { provider: providerId });
 }
 
 async function postImageGeneration(
@@ -156,7 +159,7 @@ async function postImageGeneration(
   const endpointSummary = getEndpointSummary(endpoint);
 
   try {
-    console.info('image provider request', {
+    logger.debug('image provider request', {
       endpointHost: endpointSummary.host,
       endpointPath: endpointSummary.path,
       timeoutMs,

@@ -2,8 +2,11 @@
 // 覆盖：单 provider 重试次数有硬上限（不会无限重试）。
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { register } from 'node:module';
 
-import { createChatCompletion } from '../lib/ai/aiClient.ts';
+register(new URL('./alias-loader.mjs', import.meta.url));
+
+const { createChatCompletion } = await import('../lib/ai/aiClient.ts');
 
 const ENV_KEYS = ['AI_BASE_URL', 'AI_API_KEY', 'AI_MODEL', 'AI_PROVIDER', 'AI_RETRY_ATTEMPTS', 'AI_RETRY_BACKOFF_MS', 'AI_CIRCUIT_FAILURE_THRESHOLD', 'AI_CIRCUIT_OPEN_MS', 'AI_TIMEOUT_MS'];
 

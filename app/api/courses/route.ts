@@ -4,6 +4,10 @@ import type { CourseHistoryMode } from '@/lib/courseHistory';
 import { getCurrentUserFromRequest } from '@/lib/auth/currentUser';
 import { adaptGeneratedPlan } from '@/lib/ai/adaptGeneratedPlan';
 import { normalizeCoursePlanContent, validateUserVisibleCourseContent } from '@/lib/courseContentQuality';
+import { withRequestLogging } from '@/lib/log-context';
+import { createLogger, toLogError } from '@/lib/log';
+
+const logger = createLogger('api');
 
 function normalizeMode(value: unknown): CourseHistoryMode {
   return value === 'lite' || value === 'deep' ? value : 'deep';
@@ -71,7 +75,7 @@ function serializeProgress(progress?: {
   };
 }
 
-export async function GET(request: NextRequest) {
+export const GET = withRequestLogging(async (request: NextRequest) => {
   const anonymousId = request.nextUrl.searchParams.get('anonymousId') || undefined;
   const limit = parseIntegerParam(request.nextUrl.searchParams.get('limit'), 50);
   const offset = parseIntegerParam(request.nextUrl.searchParams.get('offset'), 0);
@@ -97,9 +101,9 @@ export async function GET(request: NextRequest) {
   } catch {
     return NextResponse.json({ courses: [], error: '课程加载失败，请稍后重试。' }, { status: 200 });
   }
-}
+});
 
-export async function POST(request: NextRequest) {
+export const POST = withRequestLogging(async (request: NextRequest) => {
   let body: unknown;
 
   try {
@@ -124,7 +128,7 @@ export async function POST(request: NextRequest) {
   const normalizedPayload = normalizePayloadForSave(payload, goal, mode);
   const validation = validateUserVisibleCourseContent(normalizedPayload, { goal, mode, courseTitle: title });
   if (!validation.valid) {
-    console.warn('Course snapshot save rejected by quality gate', { fatalReasons: validation.fatalReasons, moduleReasons: validation.moduleReasons, warnings: validation.warnings, fieldPaths: validation.fieldPaths.slice(0, 12), score: validation.score, source: validation.source });
+    logger.warn('Course snapshot save rejected by quality gate', { fatalReasons: validation.fatalReasons, moduleReasons: validation.moduleReasons, warnings: validation.warnings, fieldPaths: validation.fieldPaths.slice(0, 12), score: validation.score, source: validation.source });
     return NextResponse.json({ ok: false, error: 'COURSE_SNAPSHOT_INVALID', message: '课程内容暂未生成完成，请重新生成后再保存。', canRetry: true }, { status: 422 });
   }
 
@@ -145,7 +149,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true, courseId, href: `/plan?${hrefParams.toString()}` });
   } catch (error) {
     const code = error instanceof Error && error.message === 'course_save_timeout' ? 'COURSE_SAVE_TIMEOUT' : 'COURSE_SAVE_FAILED';
-    console.warn('Course snapshot save unavailable', { error: code });
+    logger.error('Course snapshot save unavailable', { operation: 'saveCourseSnapshot', errorCode: code, error: toLogError(error) });
     return NextResponse.json({ ok: false, error: code, message: '课程保存失败，但你可以重新生成或稍后重试。', canRetry: true }, { status: code === 'COURSE_SAVE_TIMEOUT' ? 504 : 500 });
   }
-}
+});

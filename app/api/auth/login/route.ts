@@ -3,6 +3,10 @@ import { attachAnonymousDataToUser } from '@/lib/auth/attachAnonymousDataToUser'
 import { verifyPassword } from '@/lib/auth/password';
 import { createSession, setSessionCookie } from '@/lib/auth/session';
 import { prisma } from '@/lib/db/prisma';
+import { withRequestLogging } from '@/lib/log-context';
+import { createLogger, toLogError } from '@/lib/log';
+
+const logger = createLogger('api');
 
 function safeUser(user: { id: string; email: string; name: string | null }) {
   return { id: user.id, email: user.email, name: user.name };
@@ -12,7 +16,7 @@ function safeAttachWarning(warning?: string) {
   return warning ? '部分临时学习数据未能合并，可稍后在我的课堂查看。' : undefined;
 }
 
-export async function POST(request: NextRequest) {
+export const POST = withRequestLogging(async (request: NextRequest) => {
   let body: unknown;
   try {
     body = await request.json();
@@ -39,7 +43,7 @@ export async function POST(request: NextRequest) {
     setSessionCookie(response, session.token, session.expiresAt, request);
     return response;
   } catch (error) {
-    console.warn('login failed', error instanceof Error ? error.message : 'unknown');
+    logger.error('login failed', { operation: 'login', emailLength: email.length, anonymousId, error: toLogError(error) });
     return NextResponse.json({ error: '登录未完成，请稍后重试。' }, { status: 500 });
   }
-}
+});

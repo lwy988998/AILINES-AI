@@ -6,6 +6,7 @@ import { CheckCircle2, ListChecks } from 'lucide-react';
 import { getOrCreateAnonymousId } from '@/lib/anonymousId';
 import { getProgressStorageKey } from '@/lib/progressStorage';
 import type { LearningCardProgressItem, LearningCardStatus } from '@/lib/course/learningCardProgressRepository';
+import { log } from '@/lib/log';
 
 type LearnCompletionButtonProps = {
   goal: string;
@@ -94,7 +95,7 @@ export function LearnCompletionButton({ goal, mode, courseId, taskId, phaseIndex
         }
       } catch (error) {
         if (!cancelled) {
-          console.warn('Learning card progress database load failed; using localStorage fallback.', error instanceof Error ? error.message : 'unknown');
+          log.warn('Learning card progress database load failed; using localStorage fallback.', error instanceof Error ? error.message : 'unknown');
           setSyncLabel('已保留本地学习状态');
         }
       }
@@ -129,7 +130,7 @@ export function LearnCompletionButton({ goal, mode, courseId, taskId, phaseIndex
       })
       .catch((error) => {
         if (latestSaveRef.current === version) {
-          console.warn('Learning card progress database save failed; localStorage fallback kept.', error instanceof Error ? error.message : 'unknown');
+          log.warn('Learning card progress database save failed; localStorage fallback kept.', error instanceof Error ? error.message : 'unknown');
           setSyncLabel('已保留本地学习状态');
         }
       });

@@ -1,5 +1,8 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/db/prisma';
+import { createLogger, toLogError } from '@/lib/log';
+
+const logger = createLogger('course');
 
 const MAX_TEXT_LENGTH = 10_000;
 const MAX_JSON_LENGTH = 900_000;
@@ -166,7 +169,7 @@ export async function getLearningSession(input: LearningSessionLookupInput) {
     });
   } catch (error) {
     if (error instanceof LearningSessionRepositoryError) throw error;
-    console.warn('get learning session failed', error instanceof Error ? error.message : 'unknown');
+    logger.error('get learning session failed', { operation: 'getLearningSession', courseId: input.courseId, anonymousId: input.anonymousId, phaseIndex: input.phaseIndex, topicIndex: input.topicIndex, error: toLogError(error) });
     throw new LearningSessionRepositoryError();
   }
 }
@@ -239,7 +242,7 @@ export async function upsertLearningSession(input: UpsertLearningSessionInput) {
       : await prisma.learningSession.create({ data, select: toSessionSelect() });
   } catch (error) {
     if (error instanceof LearningSessionRepositoryError) throw error;
-    console.warn('upsert learning session failed', error instanceof Error ? error.message : 'unknown');
+    logger.error('upsert learning session failed', { operation: 'upsertLearningSession', courseId: input.courseId, anonymousId: input.anonymousId, phaseIndex: input.phaseIndex, topicIndex: input.topicIndex, error: toLogError(error) });
     throw new LearningSessionRepositoryError('学习内容保存失败');
   }
 }

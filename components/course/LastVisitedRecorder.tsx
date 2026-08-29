@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { getOrCreateAnonymousId } from '@/lib/anonymousId';
+import { log } from '@/lib/log';
 
 type LastVisitedRecorderProps = {
   courseId?: string;
@@ -55,7 +56,7 @@ export function LastVisitedRecorder({
         lastTopicTitle,
       }),
     }).catch((error) => {
-      console.warn('Course last visited save failed; page continues normally.', error instanceof Error ? error.message : 'unknown');
+      log.warn('Course last visited save failed; page continues normally.', error instanceof Error ? error.message : 'unknown');
     });
   }, [courseId, anonymousId, goal, mode, lastVisitedUrl, lastPageType, lastPhaseIndex, lastPhaseName, lastTopicIndex, lastTopicTitle]);
 

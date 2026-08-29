@@ -173,7 +173,7 @@ export function FloatingAilinesChat(props: FloatingAilinesChatProps) {
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-5 right-4 z-50 inline-flex items-center gap-2 rounded-full bg-sky-700 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-sky-900/20 transition hover:bg-sky-800 focus:outline-none focus:ring-4 focus:ring-sky-200 sm:bottom-6 sm:right-6"
+        className="fixed bottom-4 right-3 z-50 inline-flex max-w-[calc(100vw-1.5rem)] items-center gap-2 rounded-full bg-sky-700 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-sky-900/20 transition hover:bg-sky-800 focus:outline-none focus:ring-4 focus:ring-sky-200 sm:bottom-6 sm:right-6 sm:px-5"
         aria-label="打开 AILINES AI 学习助手"
       >
         <Bot className="h-5 w-5" />
@@ -183,15 +183,15 @@ export function FloatingAilinesChat(props: FloatingAilinesChatProps) {
   }
 
   return (
-    <aside className="fixed inset-x-3 bottom-3 z-50 mx-auto flex max-h-[70vh] w-[calc(100vw-1.5rem)] max-w-[460px] flex-col overflow-hidden rounded-3xl border border-sky-100 bg-white shadow-2xl shadow-sky-950/20 sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-[420px]">
+    <aside className="fixed inset-x-2 bottom-2 z-50 mx-auto flex max-h-[calc(100dvh-1rem)] w-[calc(100vw-1rem)] max-w-[460px] flex-col overflow-hidden rounded-3xl border border-sky-100 bg-white shadow-2xl shadow-sky-950/20 sm:inset-x-auto sm:bottom-6 sm:right-6 sm:max-h-[70vh] sm:w-[420px]">
       <header className="border-b border-sky-100 bg-sky-700 px-4 py-3 text-white">
         <div className="flex items-start justify-between gap-3">
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2">
               <Bot className="h-5 w-5" />
               <h2 className="text-base font-semibold">AILINES AI 学习助手</h2>
             </div>
-            <p className="mt-1 text-xs leading-5 text-sky-50">{contextLabel}：{truncateText(contextTitle, 42)}</p>
+            <p className="mt-1 break-words text-xs leading-5 text-sky-50">{contextLabel}：{truncateText(contextTitle, 42)}</p>
           </div>
           <div className="flex items-center gap-1">
             <button type="button" onClick={() => setIsOpen(false)} className="rounded-full p-2 text-sky-50 transition hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white/70" aria-label="收起对话框">
@@ -206,7 +206,7 @@ export function FloatingAilinesChat(props: FloatingAilinesChatProps) {
 
       <div className="border-b border-slate-100 bg-sky-50 px-4 py-3 text-xs leading-5 text-slate-700">
         <p className="font-semibold text-sky-900">我会结合当前页面语境回答，不脱离学习场景。</p>
-        {contextSummary ? <p className="mt-1">{contextSummary}</p> : <p className="mt-1">可以直接问“这个阶段我应该先做什么？”</p>}
+        {contextSummary ? <p className="mt-1 break-words">{contextSummary}</p> : <p className="mt-1">可以直接问“这个阶段我应该先做什么？”</p>}
       </div>
 
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-slate-50 px-4 py-4">
@@ -219,15 +219,15 @@ export function FloatingAilinesChat(props: FloatingAilinesChatProps) {
           const isUser = message.role === 'user';
           return (
             <article key={`${message.role}-${index}-${message.content.slice(0, 12)}`} className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}>
-              <div className={`max-w-[86%] rounded-2xl px-4 py-3 text-sm leading-6 ${isUser ? 'bg-sky-700 text-white' : 'border border-slate-200 bg-white text-slate-700'}`}>
-                <p className="whitespace-pre-wrap">{message.content}</p>
+              <div className={`min-w-0 max-w-[88%] rounded-2xl px-4 py-3 text-sm leading-6 ${isUser ? 'bg-sky-700 text-white' : 'border border-slate-200 bg-white text-slate-700'}`}>
+                <p className="whitespace-pre-wrap break-words">{message.content}</p>
                 {!isUser && message.references?.length ? (
                   <details className="mt-3 rounded-xl bg-slate-50 p-3 text-xs text-slate-600" open={false}>
                     <summary className="cursor-pointer font-semibold text-sky-800">参考资料</summary>
                     <div className="mt-2 space-y-2">
                       {message.references.slice(0, 3).map((reference) => (
-                        <a key={reference.url} href={reference.url} target="_blank" rel="noreferrer" className="block rounded-lg border border-slate-200 bg-white p-2 transition hover:border-sky-200 hover:bg-sky-50">
-                          <span className="block font-semibold text-slate-900">{reference.title}</span>
+                        <a key={reference.url} href={reference.url} target="_blank" rel="noreferrer" className="block min-w-0 rounded-lg border border-slate-200 bg-white p-2 transition hover:border-sky-200 hover:bg-sky-50">
+                          <span className="block break-words font-semibold text-slate-900">{reference.title}</span>
                           <span className="mt-1 inline-flex items-center gap-1 text-sky-700">{reference.source || '参考资料'} · 打开 <ExternalLink className="h-3 w-3" /></span>
                         </a>
                       ))}

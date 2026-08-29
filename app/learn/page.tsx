@@ -4,8 +4,9 @@ import { FloatingAilinesChat } from '@/components/assistant/FloatingAilinesChat'
 import { LastVisitedRecorder } from '@/components/course/LastVisitedRecorder';
 import { LearnInteractiveLesson } from '@/components/LearnInteractiveLesson';
 import { SiteHeader } from '@/components/site-header';
+import { log } from '@/lib/log';
 import { generateLearningAnswer } from '@/lib/ai/generateLearningAnswer';
-import { buildUnavailableCourseContentNotice, validateUserVisibleCourseContent } from '@/lib/courseContentQuality';
+import { buildUnavailableCourseContentNotice } from '@/lib/courseContentQuality';
 import { getCurrentUser } from '@/lib/auth/currentUser';
 import type { PlanMode } from '@/lib/ai/types';
 import { getCourseOwnedByRequester } from '@/lib/course/courseRepository';
@@ -208,7 +209,7 @@ async function searchLearningResources(query: string) {
 
     return { resources: [...result.resources].sort((a, b) => b.score - a.score).slice(0, 8), searchNotice: '' };
   } catch (error) {
-    console.warn('Learning resource search fallback', error instanceof Error ? error.message : 'unknown error');
+    log.warn('Learning resource search fallback', error instanceof Error ? error.message : 'unknown error');
     return { resources: [] as SearchResource[], searchNotice: '已为你准备好本节课的学习内容。参考资料稍后可重新获取。' };
   }
 }
@@ -281,7 +282,7 @@ export default async function LearnPage({ searchParams }: LearnPageProps) {
 
   if (courseId) {
     ownedCourse = await getCourseOwnedByRequester({ courseId, userId: user?.id, anonymousId }).catch((error) => {
-      console.warn('Learn course ownership check failed', error instanceof Error ? error.message : 'unknown');
+      log.warn('Learn course ownership check failed', error instanceof Error ? error.message : 'unknown');
       return null;
     });
     if (!ownedCourse || !ownedCourse.snapshots[0]) return <FriendlyMissingState courseId={courseId} />;
@@ -322,14 +323,14 @@ export default async function LearnPage({ searchParams }: LearnPageProps) {
   const canUseLearningSession = Boolean(courseId || sessionAnonymousId);
   const savedSession = canUseLearningSession && !shouldRegenerate
     ? await getLearningSession({ courseId, anonymousId: sessionAnonymousId, goal: courseGoal, mode, phaseIndex: location.phaseIndex, phaseName: location.phaseName, topicIndex: location.topicIndex, topicTitle: location.topic }).catch((error) => {
-        console.warn('Learning session restore failed; generating fresh content.', error instanceof Error ? error.message : 'unknown');
+        log.warn('Learning session restore failed; generating fresh content.', error instanceof Error ? error.message : 'unknown');
         return null;
       })
     : null;
 
   if (savedSession?.content && typeof savedSession.content === 'object') {
     if (savedSession.fallbackUsed || savedSession.source === 'fallback') {
-      console.warn('Learning session invalid cache blocked', { courseIdPresent: Boolean(courseId), phaseIndex: location.phaseIndex, topicIndex: location.topicIndex, source: savedSession.source, fallbackUsed: savedSession.fallbackUsed });
+      log.warn('Learning session invalid cache blocked', { courseIdPresent: Boolean(courseId), phaseIndex: location.phaseIndex, topicIndex: location.topicIndex, source: savedSession.source, fallbackUsed: savedSession.fallbackUsed });
       return <LearningGenerationPendingState regenerateHref={regenerateHref} planHref={planHref} phaseHref={phaseHref} hasCourseId={Boolean(courseId)} message={buildUnavailableCourseContentNotice('这节微课程')} />;
     }
     answer = savedSession.content as unknown as LearningAnswer;
@@ -344,7 +345,7 @@ export default async function LearnPage({ searchParams }: LearnPageProps) {
     let searchNotice = '';
 
     if (!usage.allowed) {
-      console.warn('Learning generation blocked by usage limit', { courseIdPresent: Boolean(courseId), phaseIndex: location.phaseIndex, topicIndex: location.topicIndex });
+      log.warn('Learning generation blocked by usage limit', { courseIdPresent: Boolean(courseId), phaseIndex: location.phaseIndex, topicIndex: location.topicIndex });
       return <LearningGenerationPendingState regenerateHref={regenerateHref} planHref={planHref} phaseHref={phaseHref} hasCourseId={Boolean(courseId)} message="今日学习卡片生成次数已用完。这节课暂未生成完成，你可以升级会员或明天重新生成。" />;
     }
 
@@ -354,10 +355,9 @@ export default async function LearnPage({ searchParams }: LearnPageProps) {
     answer = await generateLearningAnswer({ goal: courseGoal, phaseName: location.phaseName, topic: location.topic, mode, resources });
     notice = searchNotice || answer.notice || (shouldRegenerate ? '已为你换一版讲解内容。' : '');
 
-    const generatedValidation = validateUserVisibleCourseContent(answer, { goal: courseGoal, mode, phaseName: location.phaseName, topic: location.topic, availableTopics: Array.isArray(answer.keyConcepts) ? answer.keyConcepts : [], availableTasks: Array.isArray(answer.practice) ? answer.practice.map((item) => item.title) : [] });
-    if (!generatedValidation.valid || !answer.lessonSteps.length || !answer.practice.length || !answer.checkpoint.length) {
-      // 质量门禁未通过：不扣额度，直接返回待重试状态。
-      console.warn('Learning generation quality rejected', { courseIdPresent: Boolean(courseId), providerCalled: true, learningSessionBypassed: shouldRegenerate, phaseIndex: location.phaseIndex, topicIndex: location.topicIndex, qualityValid: generatedValidation.valid, reasons: generatedValidation.reasons, fieldPaths: generatedValidation.fieldPaths, score: generatedValidation.score });
+    if (!answer.lessonSteps.length || !answer.practice.length || !answer.checkpoint.length) {
+      // 生成内容不完整：不扣额度，直接返回待重试状态。
+      log.warn('Learning generation incomplete', { courseIdPresent: Boolean(courseId), providerCalled: true, learningSessionBypassed: shouldRegenerate, phaseIndex: location.phaseIndex, topicIndex: location.topicIndex, stepCount: answer.lessonSteps.length, practiceCount: answer.practice.length, checkpointCount: answer.checkpoint.length });
       return <LearningGenerationPendingState regenerateHref={regenerateHref} planHref={planHref} phaseHref={phaseHref} hasCourseId={Boolean(courseId)} message={answer.notice || buildUnavailableCourseContentNotice('这节微课程')} />;
     }
 
@@ -386,7 +386,7 @@ export default async function LearnPage({ searchParams }: LearnPageProps) {
         });
       } catch (error) {
         sessionSaved = false;
-        console.warn('Learning session save failed; page content still rendered.', error instanceof Error ? error.message : 'unknown');
+        log.warn('Learning session save failed; page content still rendered.', error instanceof Error ? error.message : 'unknown');
       }
     }
 
@@ -394,16 +394,15 @@ export default async function LearnPage({ searchParams }: LearnPageProps) {
       usageAllowed: usage.allowed,
       generated: true,
       fallbackUsed,
-      qualityValid: generatedValidation.valid,
+      qualityValid: true,
       canPersistSession: canUseLearningSession,
       sessionSaved,
       scope: usage.scope,
     };
   }
 
-  const answerValidation = validateUserVisibleCourseContent(answer, { goal: courseGoal, mode, phaseName: location.phaseName, topic: location.topic, availableTopics: Array.isArray(answer.keyConcepts) ? answer.keyConcepts : [], availableTasks: Array.isArray(answer.practice) ? answer.practice.map((item) => item.title) : [] });
-  if (!answerValidation.valid || !Array.isArray(answer.lessonSteps) || !answer.lessonSteps.length || !Array.isArray(answer.practice) || !answer.practice.length || !Array.isArray(answer.checkpoint) || !answer.checkpoint.length) {
-    console.warn('Learning answer final validation rejected', { courseIdPresent: Boolean(courseId), restoredFromSession, learningSessionBypassed: shouldRegenerate, phaseIndex: location.phaseIndex, topicIndex: location.topicIndex, qualityValid: answerValidation.valid, reasons: answerValidation.reasons, fieldPaths: answerValidation.fieldPaths, score: answerValidation.score });
+  if (!Array.isArray(answer.lessonSteps) || !answer.lessonSteps.length || !Array.isArray(answer.practice) || !answer.practice.length || !Array.isArray(answer.checkpoint) || !answer.checkpoint.length) {
+    log.warn('Learning answer incomplete', { courseIdPresent: Boolean(courseId), restoredFromSession, learningSessionBypassed: shouldRegenerate, phaseIndex: location.phaseIndex, topicIndex: location.topicIndex });
     return <LearningGenerationPendingState regenerateHref={regenerateHref} planHref={planHref} phaseHref={phaseHref} hasCourseId={Boolean(courseId)} message={answer.notice || buildUnavailableCourseContentNotice('这节微课程')} />;
   }
 

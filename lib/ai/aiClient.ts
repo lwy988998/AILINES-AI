@@ -1,4 +1,8 @@
-﻿export type AIErrorType =
+﻿import { createLogger } from '@/lib/log';
+
+const logger = createLogger('ai');
+
+export type AIErrorType =
   | 'missing_config'
   | 'auth_error'
   | 'rate_limited'
@@ -249,6 +253,7 @@ function recordSuccess(config: ClientConfig) {
 
 function recordFailure(config: ClientConfig, error: AIClientError) {
   const state = getRuntimeState(config);
+  const previousFailureCount = state.failureCount;
   state.failureCount += 1;
   state.lastErrorType = error.type;
   state.lastStatus = error.status;
@@ -256,6 +261,15 @@ function recordFailure(config: ClientConfig, error: AIClientError) {
 
   if (shouldOpenCircuit(error) && state.failureCount >= getCircuitFailureThreshold()) {
     state.openedUntil = Date.now() + getCircuitOpenMs();
+    if (previousFailureCount < getCircuitFailureThreshold()) {
+      logger.warn('provider circuit opened', {
+        provider: config.provider,
+        providerRole: config.role,
+        model: config.model,
+        failureCount: state.failureCount,
+        openedUntilMs: state.openedUntil,
+      });
+    }
   }
 }
 
@@ -318,11 +332,11 @@ function getModelsUrl(config: ClientConfig) {
   return config.baseUrl.endsWith('/v1') ? `${config.baseUrl}/models` : `${config.baseUrl}/v1/models`;
 }
 
-function logProviderEvent(event: string, input: Record<string, unknown>) {
-  console.warn(`AI provider ${event} ${JSON.stringify(input)}`);
+function logProviderEvent(event: string, input: Record<string, unknown>, level: 'debug' | 'info' | 'warn' | 'error' = 'warn') {
+  logger[level](`AI provider ${event}`, input);
 }
 
-function logAttempt(input: { config: ClientConfig; error: AIClientError; attempt: number; promptBytes: number; route?: string; fallbackAvailable: boolean }) {
+function logAttempt(input: { config: ClientConfig; error: AIClientError; attempt: number; maxAttempts: number; promptBytes: number; route?: string; fallbackAvailable: boolean }) {
   logProviderEvent('call_failed', {
     name: input.error.name,
     message: input.error.message,
@@ -338,7 +352,7 @@ function logAttempt(input: { config: ClientConfig; error: AIClientError; attempt
     promptBytes: input.promptBytes,
     fallbackAvailable: input.fallbackAvailable,
     circuit: getCircuitState(input.config),
-  });
+  }, input.attempt < input.maxAttempts ? 'warn' : 'error');
 }
 
 async function postChatCompletion(
@@ -346,14 +360,33 @@ async function postChatCompletion(
   body: Record<string, unknown>,
   timeoutMs: number,
   attempt: number,
+  maxAttempts: number,
   promptBytes: number,
   fallbackAvailable: boolean,
   route: string,
 ) {
   const circuit = getCircuitState(config);
   if (circuit === 'open') {
+    logger.warn('provider circuit open', {
+      provider: config.provider,
+      providerRole: config.role,
+      model: config.model,
+      promptBytes,
+      circuit,
+    });
     throw new AIClientError('provider_unavailable', 'AI provider circuit is open', undefined, config);
   }
+
+  const startedAt = Date.now();
+  logger.debug('provider request start', {
+    attempt,
+    provider: config.provider,
+    providerRole: config.role,
+    model: config.model,
+    promptBytes,
+    timeoutMs,
+    circuit,
+  });
 
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
@@ -389,11 +422,18 @@ async function postChatCompletion(
     }
 
     recordSuccess(config);
+    logger.info('provider request success', {
+      durationMs: Date.now() - startedAt,
+      provider: config.provider,
+      providerRole: config.role,
+      model: config.model,
+      promptBytes,
+    });
     return content;
   } catch (error) {
     const classified = sanitizeError(error, config);
     recordFailure(config, classified);
-    logAttempt({ config, error: classified, attempt, promptBytes, fallbackAvailable, route });
+    logAttempt({ config, error: classified, attempt, maxAttempts, promptBytes, fallbackAvailable, route });
     throw classified;
   } finally {
     clearTimeout(timeoutId);
@@ -407,7 +447,7 @@ async function runProviderAttempts(config: ClientConfig, body: Record<string, un
     const requestBody = lastError?.status === 400 ? { ...body, response_format: undefined } : body;
 
     try {
-      return await postChatCompletion(config, requestBody, timeoutMs, attempt, promptBytes, fallbackAvailable, route);
+      return await postChatCompletion(config, requestBody, timeoutMs, attempt, maxAttempts, promptBytes, fallbackAvailable, route);
     } catch (error) {
       const classified = sanitizeError(error, config);
       lastError = classified;

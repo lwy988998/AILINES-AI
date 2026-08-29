@@ -1,4 +1,7 @@
 import { prisma } from '@/lib/db/prisma';
+import { createLogger, toLogError } from '@/lib/log';
+
+const logger = createLogger('course');
 
 type CourseProgressInput = {
   courseId: string;
@@ -146,7 +149,7 @@ export async function getCourseProgress(courseId: string): Promise<CourseProgres
     });
     return row ? toSummary(row) : null;
   } catch (error) {
-    console.warn('get course progress failed', error instanceof Error ? error.message : 'unknown');
+    logger.error('get course progress failed', { operation: 'getCourseProgress', courseId: safeCourseId, error: toLogError(error) });
     throw new CourseProgressRepositoryError();
   }
 }
@@ -208,7 +211,7 @@ export async function recomputeCourseProgress(input: CourseProgressInput): Promi
 
     return toSummary(row);
   } catch (error) {
-    console.warn('recompute course progress failed', error instanceof Error ? error.message : 'unknown');
+    logger.error('recompute course progress failed', { operation: 'recomputeCourseProgress', courseId, anonymousId: input.anonymousId, error: toLogError(error) });
     throw new CourseProgressRepositoryError();
   }
 }
@@ -270,7 +273,7 @@ export async function updateLastVisited(input: LastVisitedInput): Promise<Course
     });
     return toSummary(row);
   } catch (error) {
-    console.warn('update last visited failed', error instanceof Error ? error.message : 'unknown');
+    logger.error('update last visited failed', { operation: 'updateLastVisited', courseId, anonymousId: input.anonymousId, error: toLogError(error) });
     throw new CourseProgressRepositoryError();
   }
 }
@@ -298,7 +301,7 @@ export async function listCourseProgressByCourseIds(courseIds: string[]) {
     });
     return new Map(rows.map((row) => [row.courseId, toSummary(row)]));
   } catch (error) {
-    console.warn('list course progress failed', error instanceof Error ? error.message : 'unknown');
+    logger.error('list course progress failed', { operation: 'listCourseProgressByCourseIds', courseCount: safeIds.length, error: toLogError(error) });
     throw new CourseProgressRepositoryError();
   }
 }

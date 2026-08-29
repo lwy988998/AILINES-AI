@@ -11,6 +11,7 @@ import {
   removeCourseHistoryItem,
   type CourseHistoryItem,
 } from '@/lib/courseHistory';
+import { log } from '@/lib/log';
 
 type ApiCourseItem = {
   id: string;
@@ -103,7 +104,7 @@ export function CourseHistoryButton() {
       setHistory(courses.slice(0, 5).map(apiCourseToHistoryItem));
       setUsingLocalFallback(false);
     } catch (error) {
-      console.warn('Course history API failed; using local history fallback.', error instanceof Error ? error.message : 'unknown');
+      log.warn('Course history API failed; using local history fallback.', error instanceof Error ? error.message : 'unknown');
       loadLocalFallback();
     } finally {
       setIsLoading(false);
@@ -175,25 +176,25 @@ export function CourseHistoryButton() {
       if (!response.ok && response.status !== 404) throw new Error('delete failed');
       await refreshHistory();
     } catch (error) {
-      console.warn('Course delete failed', error instanceof Error ? error.message : 'unknown');
+      log.warn('Course delete failed', error instanceof Error ? error.message : 'unknown');
       setHistory((current) => current.filter((item) => item.id !== id));
     }
   }
 
   return (
-    <div ref={containerRef} className="relative">
+    <div ref={containerRef} className="relative shrink-0">
       <button
         type="button"
         onClick={() => setIsOpen((current) => !current)}
         aria-expanded={isOpen}
-        className="inline-flex items-center gap-1.5 rounded-full border border-sky-100 bg-white/80 px-3 py-1.5 text-sm font-semibold text-sky-800 shadow-sm transition hover:border-sky-200 hover:bg-sky-50 focus:outline-none focus:ring-2 focus:ring-sky-300"
+        className="inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-sky-100 bg-white/80 px-3 py-1.5 text-sm font-semibold text-sky-800 shadow-sm transition hover:border-sky-200 hover:bg-sky-50 focus:outline-none focus:ring-2 focus:ring-sky-300"
       >
         历史课堂
         <ChevronDown className={`h-3.5 w-3.5 transition ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
       {isOpen ? (
-        <div className="absolute left-0 top-full z-50 mt-3 w-[min(22rem,calc(100vw-2rem))] rounded-3xl border border-slate-200 bg-white p-3 text-left shadow-xl shadow-slate-900/12">
+        <div className="fixed left-3 right-3 top-14 z-50 mt-3 max-h-[calc(100dvh-4rem)] overflow-y-auto rounded-3xl border border-slate-200 bg-white p-3 text-left shadow-xl shadow-slate-900/12 sm:absolute sm:left-0 sm:right-auto sm:top-full sm:w-[min(22rem,calc(100vw-2rem))]">
           <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-1 pb-3">
             <div>
               <p className="text-sm font-semibold text-slate-950">历史课堂</p>
@@ -221,7 +222,7 @@ export function CourseHistoryButton() {
               {history.map((item) => (
                 <div
                   key={item.id}
-                  className="group flex items-stretch gap-2 rounded-2xl border border-slate-100 bg-white p-2 transition hover:border-sky-200 hover:bg-sky-50/70"
+                  className="group flex min-w-0 flex-col gap-2 rounded-2xl border border-slate-100 bg-white p-2 transition hover:border-sky-200 hover:bg-sky-50/70 sm:flex-row sm:items-stretch"
                 >
                   <Link
                     href={item.href}
@@ -237,12 +238,12 @@ export function CourseHistoryButton() {
                       <span className="text-slate-400">{formatHistoryTime(item.updatedAt)}</span>
                     </div>
                   </Link>
-                  <div className="flex shrink-0 flex-col items-end justify-between gap-2 py-1 pr-1">
-                    <div className="flex flex-col items-end gap-1.5">
+                  <div className="flex shrink-0 flex-row items-center justify-between gap-2 py-1 pr-1 sm:flex-col sm:items-end">
+                    <div className="grid flex-1 grid-cols-2 gap-1.5 sm:flex sm:flex-col sm:items-end">
                       <Link
                         href={item.progress?.lastVisitedUrl || item.href}
                         onClick={() => setIsOpen(false)}
-                        className="rounded-full bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-sky-700 focus:outline-none focus:ring-2 focus:ring-sky-300"
+                        className="inline-flex min-h-9 items-center justify-center rounded-full bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-sky-700 focus:outline-none focus:ring-2 focus:ring-sky-300"
                       >
                         {item.legacy ? '重新生成' : '继续学习'}
                       </Link>
@@ -250,7 +251,7 @@ export function CourseHistoryButton() {
                         <Link
                           href={item.href}
                           onClick={() => setIsOpen(false)}
-                          className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-sky-200 hover:text-sky-700 focus:outline-none focus:ring-2 focus:ring-sky-300"
+                          className="inline-flex min-h-9 items-center justify-center rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-sky-200 hover:text-sky-700 focus:outline-none focus:ring-2 focus:ring-sky-300"
                         >
                           查看课程
                         </Link>

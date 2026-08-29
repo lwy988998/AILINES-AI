@@ -121,7 +121,7 @@ export function AilinesGeneratingState({
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_10%,rgba(56,189,248,0.22),transparent_30%),radial-gradient(circle_at_85%_20%,rgba(14,165,233,0.16),transparent_28%),linear-gradient(135deg,rgba(255,255,255,0.94),rgba(240,249,255,0.8))]" />
       <div className="pointer-events-none absolute left-[-20%] top-0 h-full w-1/2 rotate-12 bg-gradient-to-r from-transparent via-white/60 to-transparent ailines-shimmer" />
 
-      <div className={`relative grid min-w-0 gap-5 sm:gap-7 ${compact || !showSkeleton ? '' : 'lg:grid-cols-[1.05fr_0.95fr] lg:items-stretch'}`}>
+      <div className={`relative grid min-w-0 gap-4 sm:gap-7 ${compact || !showSkeleton ? '' : 'lg:grid-cols-[1.05fr_0.95fr] lg:items-stretch'}`}>
         <div className="min-w-0 space-y-6">
           <div className="inline-flex items-center gap-2 rounded-full border border-sky-100 bg-white/80 px-3 py-2 text-sm font-semibold text-sky-800 shadow-sm shadow-sky-900/5">
             <span className="relative flex h-2.5 w-2.5">
@@ -145,7 +145,7 @@ export function AilinesGeneratingState({
                 const done = index < activeIndex;
                 const active = index === activeIndex;
                 return (
-                  <li key={`${step}-${index}`} className={`flex min-w-0 items-start gap-3 rounded-xl px-3 py-3 text-sm transition-all duration-300 ${active ? 'bg-sky-50 text-sky-950' : done ? 'text-emerald-700' : 'text-slate-500'}`}>
+                  <li key={`${step}-${index}`} className={`flex min-w-0 items-start gap-3 rounded-xl px-3 py-2.5 text-sm transition-all duration-300 ${active ? 'bg-sky-50 text-sky-950' : done ? 'text-emerald-700' : 'text-slate-500'}`}>
                     <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ring-1 ${done ? 'bg-emerald-50 text-emerald-700 ring-emerald-100' : active ? 'bg-sky-700 text-white ring-sky-200' : 'bg-white text-slate-400 ring-slate-200'}`}>
                       {done ? <CheckCircle2 className="h-4 w-4 animate-check-pop" /> : active ? index + 1 : <Circle className="h-3.5 w-3.5" />}
                     </span>
@@ -160,7 +160,7 @@ export function AilinesGeneratingState({
         </div>
 
         {showSkeleton ? (
-          <div className={`grid min-w-0 gap-4 sm:grid-cols-2 ${compact ? '' : 'lg:grid-cols-1'}`}>
+          <div className="hidden min-w-0 gap-4 lg:grid lg:grid-cols-1">
             {[0, 1, 2].map((item) => (
               <div key={item} className="rounded-3xl border border-sky-100 bg-white/80 p-5 shadow-sm shadow-sky-900/5 backdrop-blur ailines-soft-float" style={{ animationDelay: `${item * 120}ms` }}>
                 <div className="flex items-center gap-3">

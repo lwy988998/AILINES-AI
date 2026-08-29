@@ -3,10 +3,14 @@ import { getCurrentUserFromRequest } from '@/lib/auth/currentUser';
 import { getMembershipLabel, getMembershipLimits, normalizeMembershipTier, type UsageType } from '@/lib/membership/tiers';
 import { getMembershipPermissions } from '@/lib/membership/permissions';
 import { checkUsageLimit } from '@/lib/membership/usage';
+import { withRequestLogging } from '@/lib/log-context';
+import { createLogger, toLogError } from '@/lib/log';
+
+const logger = createLogger('api');
 
 const USAGE_TYPES: UsageType[] = ['course_generate', 'learn_generate', 'image_generate', 'assistant_chat'];
 
-export async function GET(request: NextRequest) {
+export const GET = withRequestLogging(async (request: NextRequest) => {
   try {
     const user = await getCurrentUserFromRequest(request);
     const anonymousId = request.nextUrl.searchParams.get('anonymousId')?.trim() || undefined;
@@ -29,7 +33,7 @@ export async function GET(request: NextRequest) {
       usage: Object.fromEntries(usageEntries),
     });
   } catch (error) {
-    console.warn('membership me failed', error instanceof Error ? error.message : 'unknown');
+    logger.error('membership me failed', { operation: 'getMembershipMe', error: toLogError(error) });
     return NextResponse.json({
       tier: 'free',
       label: 'Free',
@@ -39,4 +43,4 @@ export async function GET(request: NextRequest) {
       usage: {},
     });
   }
-}
+});

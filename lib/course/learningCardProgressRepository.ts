@@ -1,4 +1,7 @@
 import { prisma } from '@/lib/db/prisma';
+import { createLogger, toLogError } from '@/lib/log';
+
+const logger = createLogger('course');
 
 export type LearningCardStatus = 'not_started' | 'in_progress' | 'completed';
 
@@ -116,7 +119,7 @@ export async function listLearningCardProgress(input: ListLearningCardProgressIn
     }));
   } catch (error) {
     if (error instanceof LearningCardProgressRepositoryError) throw error;
-    console.warn('list learning card progress failed', error instanceof Error ? error.message : 'unknown');
+    logger.error('list learning card progress failed', { operation: 'listLearningCardProgress', courseId: input.courseId, anonymousId: input.anonymousId, phaseIndex: input.phaseIndex, error: toLogError(error) });
     throw new LearningCardProgressRepositoryError();
   }
 }
@@ -174,7 +177,7 @@ export async function upsertLearningCardProgress(input: UpsertLearningCardProgre
     return { phaseIndex: row.phaseIndex, topicIndex: row.topicIndex, topicTitle: row.topicTitle, status: normalizeLearningCardStatus(row.status) };
   } catch (error) {
     if (error instanceof LearningCardProgressRepositoryError) throw error;
-    console.warn('upsert learning card progress failed', error instanceof Error ? error.message : 'unknown');
+    logger.error('upsert learning card progress failed', { operation: 'upsertLearningCardProgress', courseId: input.courseId, anonymousId: input.anonymousId, phaseIndex: input.phaseIndex, topicIndex: input.topicIndex, error: toLogError(error) });
     throw new LearningCardProgressRepositoryError();
   }
 }

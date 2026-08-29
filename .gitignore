@@ -28,3 +28,7 @@ release/
 # Local build artifacts & verification files
 tsconfig.tsbuildinfo
 desktop-proof.png
+
+# Local deployment artifacts (server release bundles)
+.deploy-parts/
+ailines-deploy.zip

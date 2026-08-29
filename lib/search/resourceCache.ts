@@ -4,6 +4,9 @@ import path from 'node:path';
 import type { LearningDomain } from '@/lib/learningDomain';
 import type { SearchProvider } from '@/lib/search/searchProvider';
 import type { SearchResourcesResult } from '@/lib/search/resourceTypes';
+import { createLogger, toLogError } from '@/lib/log';
+
+const logger = createLogger('search');
 
 const CACHE_DIR = path.join(process.cwd(), 'data', 'resource-search-cache');
 const DEFAULT_CACHE_TTL_SECONDS = 604_800;
@@ -99,7 +102,7 @@ export async function writeCachedResourceSearch(primaryProvider: SearchProvider,
 
     await writeFile(getCacheFilePath(primaryProvider, fallbackProvider, result.domain, result.goal), JSON.stringify(cached, null, 2), 'utf8');
   } catch (error) {
-    console.warn('Resource search cache write failed', error instanceof Error ? error.message : 'unknown error');
+    logger.warn('Resource search cache write failed', { operation: 'writeCachedResourceSearch', provider: result.provider, fallbackUsed: result.fallbackUsed, resourceCount: result.resources.length, error: toLogError(error) });
   }
 }
 

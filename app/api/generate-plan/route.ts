@@ -1,13 +1,13 @@
-﻿import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { GeneratePlanError, generatePlanWithAI } from '@/lib/ai/generatePlan';
 import type { PlanMode } from '@/lib/ai/types';
 import { getCurrentUserFromRequest } from '@/lib/auth/currentUser';
 import { canUseFeature } from '@/lib/membership/permissions';
 import { checkUsageLimit, incrementUsage } from '@/lib/membership/usage';
+import { createLogger, toLogError } from '@/lib/log';
+import { withRequestLogging } from '@/lib/log-context';
 
-function getRequestId(request: NextRequest) {
-  return request.headers.get('x-request-id') || request.headers.get('x-vercel-id') || undefined;
-}
+const logger = createLogger('api');
 
 function mapGenerationFailure(type: string) {
   if (type === 'timeout') {
@@ -28,8 +28,7 @@ function mapGenerationFailure(type: string) {
   return { code: 'COURSE_GENERATION_UNAVAILABLE', message: 'AI 服务暂时不可用，请稍后重试。' };
 }
 
-export async function POST(request: NextRequest) {
-  const requestId = getRequestId(request);
+export const POST = withRequestLogging(async (request: NextRequest) => {
   let body: unknown;
 
   try {
@@ -75,19 +74,19 @@ export async function POST(request: NextRequest) {
     const type = error instanceof GeneratePlanError ? error.type : 'unknown';
     const status = error instanceof GeneratePlanError ? error.status : 502;
     const failure = mapGenerationFailure(type);
-    console.warn(`Generate plan API unavailable ${JSON.stringify({
+    logger.error('Generate plan API unavailable', {
       name: error instanceof Error ? error.name : 'UnknownError',
       message: error instanceof Error ? error.message : 'unknown error',
       code: failure.code,
       status,
       errorType: type,
       route: 'POST /api/generate-plan',
-      requestId,
       mode,
       goalLength: goal.length,
       providerCalled: type !== 'missing_config',
       bypassCache,
-    })}`);
+      error: toLogError(error),
+    });
     return NextResponse.json({
       ok: false,
       code: failure.code,
@@ -97,4 +96,4 @@ export async function POST(request: NextRequest) {
       usage,
     }, { status });
   }
-}
+});

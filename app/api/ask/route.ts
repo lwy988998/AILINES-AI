@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { GenerateAskAnswerError, generateAskAnswerWithAI } from '@/lib/ai/generateAskAnswer';
 import type { PlanMode } from '@/lib/ai/types';
+import { createLogger, toLogError } from '@/lib/log';
+import { withRequestLogging } from '@/lib/log-context';
 
-export async function POST(request: NextRequest) {
+const logger = createLogger('api');
+
+export const POST = withRequestLogging(async (request: NextRequest) => {
   let body: unknown;
 
   try {
@@ -25,9 +29,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ answer });
   } catch (error) {
     const type = error instanceof GenerateAskAnswerError ? error.type : 'unknown';
-    console.warn('Ask API fallback', { errorType: type, mode, questionLength: question.length });
+    logger.warn('Ask API fallback', { errorType: type, mode, questionLength: question.length, error: toLogError(error) });
     return NextResponse.json({
       error: '回答暂未生成完成，请稍后重试。',
     }, { status: error instanceof GenerateAskAnswerError ? error.status : 502 });
   }
-}
+});

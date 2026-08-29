@@ -45,11 +45,11 @@ export async function SiteHeader() {
   );
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/92 backdrop-blur-xl">
+    <header className="sticky top-0 z-30 w-full max-w-full border-b border-slate-200/70 bg-white/92 backdrop-blur-xl">
       <div className="mx-auto flex min-h-13 w-full max-w-7xl items-center justify-between gap-2 px-3 py-2 sm:min-h-16 md:px-6 lg:px-8">
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           <BackHomeButton />
-          <Link href="/" className="shrink-0 text-base font-semibold tracking-tight text-sky-900 md:text-lg">
+          <Link href="/" className="shrink-0 whitespace-nowrap text-base font-semibold tracking-tight text-sky-900 md:text-lg">
             AILINES AI
           </Link>
           <CourseHistoryButton />
@@ -57,11 +57,11 @@ export async function SiteHeader() {
         <nav className="hidden min-w-0 flex-1 items-center justify-end gap-2 text-sm font-medium text-slate-600 md:flex lg:gap-4">
           {navContent}
         </nav>
-        <details className="group relative md:hidden">
+        <details className="group relative shrink-0 md:hidden">
           <summary className="list-none rounded-full border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 shadow-sm marker:hidden focus:outline-none focus:ring-2 focus:ring-sky-300 [&::-webkit-details-marker]:hidden">
             <span className="inline-flex items-center gap-1.5"><Menu className="h-4 w-4" />菜单</span>
           </summary>
-          <nav className="absolute right-0 top-full mt-2 flex w-[min(18rem,calc(100vw-1.5rem))] flex-col gap-1 rounded-2xl border border-slate-200 bg-white p-2 text-sm font-medium text-slate-700 shadow-xl shadow-slate-900/10">
+          <nav className="fixed left-3 right-3 top-14 mt-2 flex max-h-[calc(100dvh-4rem)] flex-col gap-1 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-2 text-sm font-medium text-slate-700 shadow-xl shadow-slate-900/10 sm:left-auto sm:right-4 sm:w-[min(18rem,calc(100vw-1.5rem))] md:absolute md:right-0 md:top-full">
             {navContent}
           </nav>
         </details>

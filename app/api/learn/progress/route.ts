@@ -3,6 +3,10 @@ import { getCurrentUserFromRequest } from '@/lib/auth/currentUser';
 import { getCourseOwnedByRequester } from '@/lib/course/courseRepository';
 import { recomputeCourseProgress, updateLastVisited } from '@/lib/course/courseProgressRepository';
 import { normalizeLearningCardStatus, upsertLearningCardProgress } from '@/lib/course/learningCardProgressRepository';
+import { withRequestLogging } from '@/lib/log-context';
+import { createLogger, toLogError } from '@/lib/log';
+
+const logger = createLogger('api');
 
 function optionalString(value: unknown) {
   return typeof value === 'string' && value.trim() ? value.trim() : undefined;
@@ -30,7 +34,7 @@ function serializeProgress(progress: Awaited<ReturnType<typeof recomputeCoursePr
   };
 }
 
-export async function POST(request: NextRequest) {
+export const POST = withRequestLogging(async (request: NextRequest) => {
   let body: unknown;
   try {
     body = await request.json();
@@ -99,7 +103,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ ok: true, item, progress: serializeProgress(progress), progressPercent: progress?.overallPercent ?? null });
   } catch (error) {
-    console.warn('learn progress save failed', error instanceof Error ? error.message : 'unknown');
+    logger.error('learn progress save failed', { operation: 'saveLearnProgress', courseId, anonymousId, error: toLogError(error) });
     return NextResponse.json({ error: '学习进度保存失败，请稍后重试。' }, { status: 500 });
   }
-}
+});

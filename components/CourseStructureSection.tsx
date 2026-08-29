@@ -18,7 +18,7 @@ export function CourseStructureSection({ stages, goal, mode = 'deep', courseId, 
   const getStatus = createProgressLookup(cardProgressItems);
 
   return (
-    <section className="rounded-3xl border border-sky-100 bg-white p-6 shadow-sm shadow-sky-900/5 sm:p-8">
+    <section className="min-w-0 rounded-3xl border border-sky-100 bg-white p-6 shadow-sm shadow-sky-900/5 sm:p-8">
       <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-sm font-semibold text-sky-700">课程结构</p>
@@ -47,7 +47,7 @@ export function CourseStructureSection({ stages, goal, mode = 'deep', courseId, 
                       {completed ? <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-emerald-600" /> : inProgress ? <PlayCircle className="mt-1 h-4 w-4 shrink-0 text-sky-700" /> : <Circle className="mt-1 h-4 w-4 shrink-0 text-slate-400" />}
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                          <span className="break-words font-medium text-slate-800">{topic}</span>
+                          <span className="min-w-0 break-words font-medium text-slate-800">{topic}</span>
                           <span className={`w-fit shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${completed ? 'bg-emerald-100 text-emerald-700' : inProgress ? 'bg-sky-100 text-sky-800' : 'bg-white text-slate-500'}`}>
                             {completed ? '已完成' : inProgress ? '学习中' : '未开始'}
                           </span>

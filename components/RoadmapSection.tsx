@@ -17,7 +17,7 @@ type RoadmapSectionProps = {
 export function RoadmapSection({ goal, stages, courseStructure = [], mode = 'deep', courseId, anonymousId, cardProgressItems = [] }: RoadmapSectionProps) {
   const getStatus = createProgressLookup(cardProgressItems);
   return (
-    <section className="rounded-3xl border border-sky-100 bg-white p-5 shadow-sm shadow-sky-900/5 sm:p-8">
+    <section className="min-w-0 rounded-3xl border border-sky-100 bg-white p-5 shadow-sm shadow-sky-900/5 sm:p-8">
       <div className="mb-6">
         <p className="text-sm font-semibold text-sky-700">学习路线</p>
         <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-950">分阶段推进，每个阶段都有入口</h2>
@@ -42,7 +42,7 @@ export function RoadmapSection({ goal, stages, courseStructure = [], mode = 'dee
                 </div>
                 <div className="min-w-0 flex-1">
                   <h3 className="break-words text-lg font-semibold text-slate-950 transition group-hover:text-sky-900">{stage.name}</h3>
-                  <div className="mt-3 flex flex-wrap gap-2 text-sm">
+                  <div className="mt-3 flex min-w-0 flex-wrap gap-2 text-sm">
                     <span className="hidden items-center gap-1.5 rounded-full bg-white px-3 py-1 font-medium text-slate-600 sm:inline-flex">
                       <Clock3 className="h-3.5 w-3.5 text-sky-700" />
                       {stage.duration}
@@ -51,7 +51,7 @@ export function RoadmapSection({ goal, stages, courseStructure = [], mode = 'dee
                       <Target className="h-3.5 w-3.5 text-sky-700" />
                       {topics.length} 个学习点
                     </span>
-                    <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-semibold ${phaseCompleted ? 'bg-emerald-100 text-emerald-700' : phaseLearning ? 'bg-sky-100 text-sky-800' : 'bg-white text-slate-600'}`}>
+                    <span className={`inline-flex min-w-0 items-center gap-1.5 rounded-full px-3 py-1 font-semibold ${phaseCompleted ? 'bg-emerald-100 text-emerald-700' : phaseLearning ? 'bg-sky-100 text-sky-800' : 'bg-white text-slate-600'}`}>
                       {phaseCompleted ? '已完成' : phaseLearning ? `学习中 ${completedCount}/${topics.length}` : '未开始'}
                     </span>
                   </div>

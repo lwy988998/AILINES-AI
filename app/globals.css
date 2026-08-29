@@ -14,13 +14,25 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   touch-action: pan-x pan-y;
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 body {
   margin: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+img,
+video,
+canvas,
+svg {
+  max-width: 100%;
 }
 
 a {
@@ -36,9 +48,16 @@ textarea {
 }
 
 .learn-app-page {
+  max-width: 100%;
+  overflow-x: hidden;
   background:
     radial-gradient(circle at top left, rgba(186, 230, 253, 0.38), transparent 32rem),
     linear-gradient(180deg, #f8fbff 0%, #f5f9ff 42%, #f8fafc 100%);
+}
+
+.mobile-app-page {
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 .mobile-button-stack > a,
@@ -49,6 +68,29 @@ textarea {
 @media (max-width: 640px) {
   body {
     overflow-x: hidden;
+  }
+
+  main,
+  header,
+  nav,
+  section,
+  article,
+  aside,
+  div {
+    min-width: 0;
+  }
+
+  a,
+  button,
+  input,
+  textarea,
+  select {
+    max-width: 100%;
+  }
+
+  .mobile-app-page :where(h1, h2, h3, p, li, span, a, button),
+  .learn-app-page :where(h1, h2, h3, p, li, span, a, button) {
+    overflow-wrap: anywhere;
   }
 
   .learn-app-page > div {
@@ -98,6 +140,18 @@ textarea {
   .mobile-button-stack > button {
     width: 100% !important;
     justify-content: center !important;
+  }
+
+  .mobile-prompt-examples {
+    flex-wrap: wrap !important;
+    overflow-x: visible !important;
+  }
+
+  .mobile-prompt-examples > button {
+    min-height: 2.75rem;
+    flex: 1 1 100%;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
   }
 }
 
@@ -276,11 +330,6 @@ textarea {
   .mobile-app-page section,
   .learn-app-page section {
     border-color: rgba(226, 232, 240, 0.82) !important;
-  }
-
-  .mobile-app-page .mobile-prompt-examples > :nth-child(n + 4),
-  .learn-app-page .mobile-prompt-examples > :nth-child(n + 4) {
-    display: none;
   }
 
   .learn-app-page pre,

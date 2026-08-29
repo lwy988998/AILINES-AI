@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircle2, ChevronDown, Clock3 } from 'lucide-react';
 import { getOrCreateAnonymousId } from '@/lib/anonymousId';
 import type { PhaseTask } from '@/lib/mockPhaseDetail';
+import { log } from '@/lib/log';
 
 type TaskStatus = 'not_started' | 'in_progress' | 'completed';
 
@@ -124,7 +125,7 @@ export function InteractivePhaseTasks({ tasks, goal, mode = 'deep', courseId, ph
         }
       } catch (error) {
         if (!cancelled) {
-          console.warn('Task progress database load failed; using localStorage fallback.', error instanceof Error ? error.message : 'unknown');
+          log.warn('Task progress database load failed; using localStorage fallback.', error instanceof Error ? error.message : 'unknown');
           setSyncLabel('已保留本地任务状态');
         }
       }
@@ -175,7 +176,7 @@ export function InteractivePhaseTasks({ tasks, goal, mode = 'deep', courseId, ph
       })
       .catch((error) => {
         if (latestSaveRef.current[index] === version) {
-          console.warn('Task progress database save failed; localStorage fallback kept.', error instanceof Error ? error.message : 'unknown');
+          log.warn('Task progress database save failed; localStorage fallback kept.', error instanceof Error ? error.message : 'unknown');
           setSyncLabel('已保留本地任务状态');
         }
       });
@@ -202,7 +203,7 @@ export function InteractivePhaseTasks({ tasks, goal, mode = 'deep', courseId, ph
   }
 
   return (
-    <section className="rounded-3xl border border-sky-100 bg-white p-6 shadow-sm shadow-sky-900/5 sm:p-8">
+    <section className="min-w-0 rounded-3xl border border-sky-100 bg-white p-6 shadow-sm shadow-sky-900/5 sm:p-8">
       <div className="mb-6">
         <p className="text-sm font-semibold text-sky-700">学习安排</p>
         <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-950">按任务推进，形成稳定产出</h2>
@@ -210,7 +211,7 @@ export function InteractivePhaseTasks({ tasks, goal, mode = 'deep', courseId, ph
 
       <div className="mb-5 rounded-2xl border border-sky-100 bg-sky-50/70 p-4">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm font-semibold text-sky-900">
+          <p className="break-words text-sm font-semibold text-sky-900">
             阶段任务进度：{completedCount}/{totalCount} 已完成 · {progressPercent}%
           </p>
           <p className="text-xs font-medium text-sky-700">{syncLabel}</p>
@@ -230,7 +231,7 @@ export function InteractivePhaseTasks({ tasks, goal, mode = 'deep', courseId, ph
           return (
             <article
               key={`${task.title}-${index}`}
-              className={`cursor-pointer rounded-2xl border p-5 transition hover:-translate-y-0.5 hover:shadow-sm ${
+              className={`min-w-0 cursor-pointer rounded-2xl border p-5 transition hover:-translate-y-0.5 hover:shadow-sm ${
                 isCompleted
                   ? 'border-emerald-200 bg-emerald-50/70'
                   : isInProgress
@@ -239,7 +240,7 @@ export function InteractivePhaseTasks({ tasks, goal, mode = 'deep', courseId, ph
               }`}
               onClick={() => toggleExpanded(index)}
             >
-              <div className="flex items-start gap-4">
+              <div className="flex min-w-0 items-start gap-4">
                 <div
                   className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white ${
                     isCompleted ? 'bg-emerald-600' : isInProgress ? 'bg-sky-700' : 'bg-sky-700'
@@ -262,7 +263,7 @@ export function InteractivePhaseTasks({ tasks, goal, mode = 'deep', courseId, ph
                       {statusLabels[status]}
                     </span>
                   </div>
-                  <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-sm font-medium text-slate-600">
+                  <p className="mt-2 inline-flex min-w-0 items-center gap-1.5 rounded-full bg-white px-3 py-1 text-sm font-medium text-slate-600">
                     <Clock3 className="h-3.5 w-3.5 text-sky-700" />
                     {task.duration}
                   </p>
@@ -275,7 +276,7 @@ export function InteractivePhaseTasks({ tasks, goal, mode = 'deep', courseId, ph
                         key={option}
                         type="button"
                         onClick={() => updateStatus(index, option)}
-                        className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition focus:outline-none focus:ring-4 focus:ring-sky-100 ${
+                        className={`min-h-10 rounded-full border px-3 py-1.5 text-xs font-semibold transition focus:outline-none focus:ring-4 focus:ring-sky-100 ${
                           status === option
                             ? option === 'completed'
                               ? 'border-emerald-200 bg-emerald-600 text-white'

@@ -331,13 +331,13 @@ export function GoalForm() {
                   data-mode-option={mode.value}
                   data-selected={selected ? 'true' : 'false'}
                   className={[
-                    'min-h-12 w-full rounded-2xl px-2 py-2 text-center interactive-button transition-all md:min-h-[92px] md:rounded-none md:px-5 md:py-3 md:text-left',
+                    'min-h-12 w-full rounded-2xl px-3 py-2 text-center interactive-button transition-all sm:px-2 md:min-h-[92px] md:rounded-none md:px-5 md:py-3 md:text-left',
                     index > 0 ? 'md:border-l md:border-slate-200' : '',
                     'focus:outline-none focus:ring-2 focus:ring-inset focus:ring-sky-400',
                     selected ? 'bg-white text-sky-900 shadow-sm md:shadow-[inset_0_3px_0_#0284c7]' : 'text-slate-600 hover:bg-white hover:text-slate-950',
                   ].join(' ')}
                 >
-                  <span className="flex items-center justify-center gap-1 text-xs font-semibold md:justify-start md:gap-2 md:text-base">
+                  <span className="flex flex-wrap items-center justify-center gap-1 text-sm font-semibold sm:text-xs md:justify-start md:gap-2 md:text-base">
                     {mode.title}
                     {mode.value === 'deep' ? <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[11px] font-bold text-sky-700">推荐</span> : null}
                     {mode.value === 'deep' && membershipLoaded && !canUseDeepPlan ? <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-700">Pro</span> : null}
@@ -396,7 +396,7 @@ export function GoalForm() {
             key={example}
             type="button"
             onClick={() => setGoalValue(example)}
-            className="shrink-0 whitespace-nowrap rounded-full border border-sky-100 bg-white/70 px-3 py-2 text-sm font-medium text-sky-900 interactive-button transition hover:border-sky-200 hover:bg-sky-50 focus:outline-none focus:ring-2 focus:ring-sky-300 md:min-w-0 md:whitespace-normal md:break-words"
+            className="min-w-0 rounded-full border border-sky-100 bg-white/70 px-3 py-2 text-left text-sm font-medium text-sky-900 interactive-button transition hover:border-sky-200 hover:bg-sky-50 focus:outline-none focus:ring-2 focus:ring-sky-300 sm:text-center md:break-words"
           >
             {example}
           </button>

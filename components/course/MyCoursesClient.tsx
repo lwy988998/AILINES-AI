@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertCircle, BookOpen, CheckCircle2, Clock3, GraduationCap, Loader2, LogIn, PlayCircle, Plus, RefreshCw, Sparkles, Trash2, UserPlus } from 'lucide-react';
 import { AilinesGeneratingState } from '@/components/ui/AilinesGeneratingState';
+import { log } from '@/lib/log';
 
 type CourseStatus = 'not_started' | 'learning' | 'completed';
 
@@ -113,7 +114,7 @@ export function MyCoursesClient() {
       setCourses(Array.isArray(data.courses) ? data.courses : []);
       setState('ready');
     } catch (loadError) {
-      console.warn('Load my courses failed', loadError instanceof Error ? loadError.message : 'unknown');
+      log.warn('Load my courses failed', loadError instanceof Error ? loadError.message : 'unknown');
       setError('课程加载失败，请刷新后重试。');
       setState('error');
     }
@@ -146,7 +147,7 @@ export function MyCoursesClient() {
       setCourses((current) => current.filter((item) => item.id !== course.id));
       window.dispatchEvent(new Event('ailines-course-history-updated'));
     } catch (deleteError) {
-      console.warn('Delete course failed', deleteError instanceof Error ? deleteError.message : 'unknown');
+      log.warn('Delete course failed', deleteError instanceof Error ? deleteError.message : 'unknown');
       setError(deleteError instanceof Error ? deleteError.message : '课程删除失败，请稍后重试。');
     } finally {
       setDeletingId(null);
@@ -157,10 +158,10 @@ export function MyCoursesClient() {
     <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
       <section className="overflow-hidden rounded-3xl border border-sky-100 bg-white p-6 shadow-sm shadow-sky-900/5 sm:p-8">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <div>
+          <div className="min-w-0">
             <p className="inline-flex items-center gap-2 text-sm font-semibold text-sky-700"><GraduationCap className="h-4 w-4" />课程中心</p>
             <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl lg:text-5xl">我的课堂</h1>
-            <p className="mt-4 max-w-3xl text-base leading-8 text-slate-600 sm:text-lg">继续你的 AILINES AI 学习旅程，集中管理课程、进度和下一步学习入口。</p>
+            <p className="mt-4 max-w-3xl break-words text-base leading-8 text-slate-600 sm:text-lg">继续你的 AILINES AI 学习旅程，集中管理课程、进度和下一步学习入口。</p>
           </div>
           <Link href="/" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-sky-700 px-5 text-sm font-semibold text-white interactive-button transition hover:bg-sky-800 focus:outline-none focus:ring-4 focus:ring-sky-200">
             <Plus className="h-4 w-4" />
@@ -212,19 +213,19 @@ export function MyCoursesClient() {
       {state === 'ready' && courses.length > 0 ? (
         <>
           <section className="stagger-fade grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="interactive-card rounded-3xl border border-sky-100 bg-white p-5 shadow-sm shadow-sky-900/5">
+            <div className="interactive-card min-w-0 rounded-3xl border border-sky-100 bg-white p-5 shadow-sm shadow-sky-900/5">
               <p className="text-sm font-semibold text-slate-500">总课程数</p>
               <p className="mt-2 text-3xl font-semibold text-slate-950">{stats.total}</p>
             </div>
-            <div className="interactive-card rounded-3xl border border-sky-100 bg-white p-5 shadow-sm shadow-sky-900/5">
+            <div className="interactive-card min-w-0 rounded-3xl border border-sky-100 bg-white p-5 shadow-sm shadow-sky-900/5">
               <p className="text-sm font-semibold text-slate-500">学习中</p>
               <p className="mt-2 text-3xl font-semibold text-sky-700">{stats.learning}</p>
             </div>
-            <div className="interactive-card rounded-3xl border border-sky-100 bg-white p-5 shadow-sm shadow-sky-900/5">
+            <div className="interactive-card min-w-0 rounded-3xl border border-sky-100 bg-white p-5 shadow-sm shadow-sky-900/5">
               <p className="text-sm font-semibold text-slate-500">已完成</p>
               <p className="mt-2 text-3xl font-semibold text-emerald-700">{stats.completed}</p>
             </div>
-            <div className="interactive-card rounded-3xl border border-sky-100 bg-white p-5 shadow-sm shadow-sky-900/5">
+            <div className="interactive-card min-w-0 rounded-3xl border border-sky-100 bg-white p-5 shadow-sm shadow-sky-900/5">
               <p className="text-sm font-semibold text-slate-500">平均进度</p>
               <p className="mt-2 text-3xl font-semibold text-slate-950">{stats.average}%</p>
             </div>
@@ -272,8 +273,8 @@ export function MyCoursesClient() {
                       </div>
                     </div>
                     <div className="grid min-w-0 gap-2 text-sm text-slate-500 sm:grid-cols-2">
-                      <p className="flex min-w-0 items-center gap-2 break-words"><CheckCircle2 className="h-4 w-4 text-emerald-600" />完成卡片：{course.completedCards} / {course.totalCards}</p>
-                      <p className="flex min-w-0 items-center gap-2 break-words"><Clock3 className="h-4 w-4 text-sky-600" />创建：{formatDateTime(course.createdAt)}</p>
+                      <p className="flex min-w-0 items-start gap-2 break-words"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />完成卡片：{course.completedCards} / {course.totalCards}</p>
+                      <p className="flex min-w-0 items-start gap-2 break-words"><Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-sky-600" />创建：{formatDateTime(course.createdAt)}</p>
                       <p className="break-words sm:col-span-2">最近学习：{course.lastLearningLabel || '暂无学习位置'} · {formatDateTime(course.lastStudiedAt || course.updatedAt)}</p>
                     </div>
                   </div>
