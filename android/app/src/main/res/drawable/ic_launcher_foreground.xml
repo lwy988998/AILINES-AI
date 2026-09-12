@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AILINES AI 占位字标：与桌面端/launcher 图标同一套几何形状 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Λ 主体 -->
+    <path
+        android:fillColor="#7DD3FC"
+        android:pathData="M54,28.1 L85.3,86.4 L69.1,86.4 L54,59 L38.9,86.4 L22.7,86.4 Z" />
+    <!-- 横梁 -->
+    <path
+        android:fillColor="#7DD3FC"
+        android:pathData="M42.7,65.3 L65.3,65.3 L65.3,74 L42.7,74 Z" />
+</vector>

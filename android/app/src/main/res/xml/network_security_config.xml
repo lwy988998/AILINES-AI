@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  网络安全配置（release / 默认）
+
+  正式生产地址已切换到 HTTPS：https://lwy1025.top
+  因此这里 **完全禁止明文 HTTP**，不再为任何生产地址开例外。
+
+  本地调试所需的明文例外放在 src/debug/res/xml/network_security_config.xml，
+  只对 debug 构建生效，正式 APK 不受影响。
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+</network-security-config>

@@ -41,9 +41,11 @@
     },
     "files": [
       "desktop/**/*",
+      "public/ailines-logo-transparent.png",
       "package.json"
     ],
     "win": {
+      "icon": "desktop/icon.ico",
       "target": [
         "nsis"
       ],
@@ -51,7 +53,8 @@
     },
     "nsis": {
       "oneClick": false,
-      "allowToChangeInstallationDirectory": true
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "AILINES AI"
     }
   }
 }

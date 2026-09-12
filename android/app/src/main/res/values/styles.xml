@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      客户端主题：无 ActionBar（没有浏览器式工具栏），
+      windowBackground 用启动画面，冷启动时先看到 AILINES 品牌画面而不是白屏。
+    -->
+    <style name="Theme.AILINES" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@drawable/splash_background</item>
+        <item name="android:statusBarColor">@color/app_chrome</item>
+        <item name="android:navigationBarColor">@color/app_chrome</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionBar">false</item>
+    </style>
+</resources>

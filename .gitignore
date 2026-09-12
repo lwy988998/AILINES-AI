@@ -19,7 +19,7 @@ prisma/dev.db
 *.sqlite3
 
 /generated/prisma
-release/
+/release/
 *.exe
 *.msi
 *.AppImage
@@ -31,4 +31,24 @@ desktop-proof.png
 
 # Local deployment artifacts (server release bundles)
 .deploy-parts/
+.deploy/
 ailines-deploy.zip
+
+# Android 客户端构建产物（Gradle 脚本与 launcher 图标要提交，构建输出不提交）
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+android/captures/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.keystore
+*.jks
+*.pepk
+keystore.properties
+
+# 本地 Android 工具链（JDK / SDK）不入库
+/ailines-tools/

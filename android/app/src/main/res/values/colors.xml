@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- AILINES 品牌色：与 Web 端页面 / 启动画面保持一致 -->
+    <color name="brand_background">#0B1727</color>
+    <color name="brand_surface">#14304F</color>
+    <color name="brand_accent">#38BDF8</color>
+    <!-- 页面头部是白色 sticky header，状态栏 / 导航栏跟随白色 -->
+    <color name="app_chrome">#FFFFFF</color>
+    <color name="text_primary">#F8FAFC</color>
+    <color name="text_secondary">#94A3B8</color>
+    <color name="ic_launcher_background">#0B1727</color>
+</resources>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline';" />
+    <title>AILINES AI</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body { height: 100%; margin: 0; }
+      body {
+        display: grid;
+        place-items: center;
+        background: radial-gradient(120% 120% at 50% 0%, #16304d 0%, #0b1727 58%, #070f1a 100%);
+        color: #e2e8f0;
+        font-family: "Segoe UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+        user-select: none;
+      }
+      main { text-align: center; padding: 32px; max-width: 460px; }
+      .logo { width: 74px; height: auto; opacity: 0.92; }
+      .brand {
+        margin: 18px 0 0;
+        font-size: 13px;
+        letter-spacing: 0.28em;
+        text-indent: 0.28em;
+        color: #7dd3fc;
+        text-transform: uppercase;
+      }
+      .icon {
+        margin: 26px auto 0;
+        width: 56px;
+        height: 56px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: rgba(251, 191, 36, 0.12);
+        border: 1px solid rgba(251, 191, 36, 0.32);
+      }
+      h1 {
+        margin: 20px 0 0;
+        font-size: 20px;
+        font-weight: 600;
+        color: #f8fafc;
+      }
+      p {
+        margin: 10px 0 0;
+        font-size: 13px;
+        line-height: 1.9;
+        color: #94a3b8;
+      }
+      .retry {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 28px;
+        min-width: 152px;
+        min-height: 44px;
+        padding: 0 26px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #0ea5e9, #0284c7);
+        color: #f8fafc;
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-decoration: none;
+        box-shadow: 0 10px 26px rgba(14, 165, 233, 0.32);
+        transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease;
+      }
+      .retry:hover { filter: brightness(1.06); box-shadow: 0 12px 30px rgba(14, 165, 233, 0.42); }
+      .retry:active { transform: translateY(1px) scale(0.99); }
+      .hint { margin-top: 16px; font-size: 12px; color: #64748b; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img class="logo" src="../public/ailines-logo-transparent.png" alt="" />
+      <p class="brand">AILINES AI</p>
+
+      <div class="icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 9v4" />
+          <path d="M12 17h.01" />
+          <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+        </svg>
+      </div>
+
+      <h1>暂时无法连接服务</h1>
+      <p>请检查网络后重试。<br />如果仍然无法进入，可能是服务正在维护，请稍后再试。</p>
+
+      <a class="retry" href="ailines-retry://reconnect">重新连接</a>
+      <p class="hint">AILINES AI 客户端会保持你的登录状态</p>
+    </main>
+  </body>
+</html>
