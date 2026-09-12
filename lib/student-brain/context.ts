@@ -13,7 +13,9 @@
 import {
   MAX_PROFILE_SUMMARY_LENGTH,
   MAX_PROFILE_TEXT_LENGTH,
+  MAX_STUDENT_BRAIN_CONTEXT_LENGTH,
   MASTERY_STRENGTH_THRESHOLD,
+  STUDENT_BRAIN_CONTEXT_LINE_LIMITS,
   STUDENT_BRAIN_LIMITS,
   clampConfidence,
   clampCount,
@@ -343,67 +345,127 @@ export function buildStudentBrainSnapshot(input: BuildStudentBrainInput): Studen
 }
 
 // ---------------------------------------------------------------------------
-// AI 上下文（未来 AI Tutor / 课程生成 / 学习聊天统一从这里取学生信息）
+// AI 上下文（AI Tutor / 学习聊天统一从这里取学生信息）
 // ---------------------------------------------------------------------------
 
 function formatDay(value: string | null): string | null {
   return value ? value.slice(0, 10) : null;
 }
 
-function pushSection(lines: string[], title: string, items: string[]) {
-  if (items.length === 0) return;
-  lines.push(title);
-  for (const item of items) lines.push(`- ${item}`);
+/** 单行规整：折叠空白 + 超长截断（只影响 prompt 文本，不影响入库数据）。 */
+function clampContextLine(value: string, maxLength: number): string {
+  const normalized = value.replace(/\s+/g, ' ').trim();
+  return normalized.length > maxLength ? `${normalized.slice(0, maxLength)}…` : normalized;
+}
+
+type PromptSection = {
+  title: string;
+  items: string[];
+};
+
+function renderSections(sections: PromptSection[]): string[] {
+  const lines: string[] = [];
+  for (const section of sections) {
+    if (section.items.length === 0) continue;
+    lines.push(section.title);
+    for (const item of section.items) lines.push(`- ${item}`);
+  }
+  return lines;
+}
+
+function measureContext(title: string, sections: PromptSection[]): number {
+  return [title, ...renderSections(sections)].join('\n').length;
 }
 
 /**
  * 把 Student Brain 压缩成可直接拼进 prompt 的中文文本块。
- * 空档案返回空字符串，调用方可以据此完全跳过注入。
+ *
+ * - 空档案返回空字符串，调用方据此完全跳过注入（不会产生"暂无数据"之类的占位文本）。
+ * - 总长度受 MAX_STUDENT_BRAIN_CONTEXT_LENGTH 约束：超出时先按节从后往前丢弃
+ *   （典型错误 → 近期学习 → 已掌握），再按条目从后往前丢弃，
+ *   结构始终保持完整，不做中间硬切。
  */
 export function buildStudentBrainPromptContext(brain: StudentBrain): string {
-  const lines: string[] = [];
+  const title = '【学生长期学习档案 Student Brain】';
   const profile = brain.profile;
+  const lineLimit = STUDENT_BRAIN_CONTEXT_LINE_LIMITS;
 
-  const profileLines: string[] = [];
+  const profileItems: string[] = [];
   if (profile) {
-    if (profile.currentGoal) profileLines.push(`当前学习目标：${profile.currentGoal}`);
-    if (profile.currentFocus) profileLines.push(`当前重点：${profile.currentFocus}`);
-    if (profile.educationLevel) profileLines.push(`学习阶段：${profile.educationLevel}`);
-    if (profile.preferredExplanationStyle) profileLines.push(`偏好讲解方式：${profile.preferredExplanationStyle}`);
-    if (profile.learningStyle) profileLines.push(`学习风格：${profile.learningStyle}`);
-    if (profile.preferredDifficulty) profileLines.push(`偏好难度：${profile.preferredDifficulty}`);
-    if (profile.dailyStudyMinutes) profileLines.push(`每日可用学习时间：约 ${profile.dailyStudyMinutes} 分钟`);
+    const pushProfileItem = (label: string, value: string | null) => {
+      if (value) profileItems.push(clampContextLine(`${label}：${value}`, lineLimit.profile));
+    };
+    pushProfileItem('当前学习目标', profile.currentGoal);
+    pushProfileItem('当前重点', profile.currentFocus);
+    pushProfileItem('学习阶段', profile.educationLevel);
+    pushProfileItem('偏好讲解方式', profile.preferredExplanationStyle);
+    pushProfileItem('学习风格', profile.learningStyle);
+    pushProfileItem('偏好难度', profile.preferredDifficulty);
+    if (profile.dailyStudyMinutes) profileItems.push(`每日可用学习时间：约 ${profile.dailyStudyMinutes} 分钟`);
   }
 
-  const memoryLines = takeLimit(brain.memories, STUDENT_BRAIN_LIMITS.contextMemories)
-    .map((memory) => `[${memory.typeLabel}] ${memory.content}`);
+  const sections: PromptSection[] = [
+    { title: '【学生档案】', items: profileItems },
+    {
+      title: '【长期记忆】',
+      items: takeLimit(brain.memories, STUDENT_BRAIN_LIMITS.contextMemories)
+        .map((memory) => clampContextLine(`[${memory.typeLabel}] ${memory.content}`, lineLimit.memory)),
+    },
+    {
+      title: '【已掌握】',
+      items: takeLimit(brain.strengths, STUDENT_BRAIN_LIMITS.contextStrengths)
+        .map((item) => clampContextLine(`${item.subject} / ${item.name}（${item.masteryLevelLabel}，掌握度 ${item.masteryScore}）`, lineLimit.knowledge)),
+    },
+    {
+      title: '【待加强】',
+      items: takeLimit(brain.weaknesses, STUDENT_BRAIN_LIMITS.contextWeaknesses)
+        .map((item) => clampContextLine(`${item.subject} / ${item.name}（${item.masteryLevelLabel}，掌握度 ${item.masteryScore}）`, lineLimit.knowledge)),
+    },
+    {
+      title: '【近期学习】',
+      items: takeLimit(brain.knowledgeMastery, STUDENT_BRAIN_LIMITS.contextRecentKnowledge)
+        .map((item) => {
+          const day = formatDay(item.lastStudiedAt);
+          return clampContextLine(day ? `${item.name}（最近 ${day}）` : item.name, lineLimit.knowledge);
+        }),
+    },
+    {
+      title: '【典型错误】',
+      items: takeLimit(brain.recentMistakes, STUDENT_BRAIN_LIMITS.contextMistakes)
+        .map((mistake) => {
+          const subject = mistake.subject ? `[${mistake.subject}] ` : '';
+          const type = mistake.mistakeType ? `（${mistake.mistakeType}）` : '';
+          return clampContextLine(`${subject}${mistake.question}${type}`, lineLimit.mistake);
+        }),
+    },
+  ].filter((section) => section.items.length > 0);
 
-  const strengthLines = takeLimit(brain.strengths, STUDENT_BRAIN_LIMITS.contextStrengths)
-    .map((item) => `${item.subject} / ${item.name}（${item.masteryLevelLabel}，掌握度 ${item.masteryScore}）`);
+  if (sections.length === 0) return '';
 
-  const weaknessLines = takeLimit(brain.weaknesses, STUDENT_BRAIN_LIMITS.contextWeaknesses)
-    .map((item) => `${item.subject} / ${item.name}（${item.masteryLevelLabel}，掌握度 ${item.masteryScore}）`);
+  // 1) 超长时按节从后往前丢弃，保证第一节（学生档案 / 最关键的画像）优先保留。
+  while (sections.length > 1 && measureContext(title, sections) > MAX_STUDENT_BRAIN_CONTEXT_LENGTH) {
+    sections.pop();
+  }
 
-  const recentLines = takeLimit(brain.knowledgeMastery, STUDENT_BRAIN_LIMITS.contextRecentKnowledge)
-    .map((item) => {
-      const day = formatDay(item.lastStudiedAt);
-      return day ? `${item.name}（最近 ${day}）` : item.name;
-    });
+  // 2) 仍需收敛时，从最后一节开始逐条丢弃。
+  while (measureContext(title, sections) > MAX_STUDENT_BRAIN_CONTEXT_LENGTH) {
+    const last = sections[sections.length - 1];
+    if (last.items.length > 1) {
+      last.items.pop();
+      continue;
+    }
+    if (sections.length > 1) {
+      sections.pop();
+      continue;
+    }
+    last.items.pop();
+    break;
+  }
 
-  const mistakeLines = takeLimit(brain.recentMistakes, STUDENT_BRAIN_LIMITS.contextMistakes)
-    .map((mistake) => {
-      const subject = mistake.subject ? `[${mistake.subject}] ` : '';
-      const type = mistake.mistakeType ? `（${mistake.mistakeType}）` : '';
-      return `${subject}${mistake.question}${type}`;
-    });
+  if (renderSections(sections).length === 0) return '';
 
-  pushSection(lines, '【学生档案】', profileLines);
-  pushSection(lines, '【长期记忆】', memoryLines);
-  pushSection(lines, '【已掌握】', strengthLines);
-  pushSection(lines, '【待加强】', weaknessLines);
-  pushSection(lines, '【近期学习】', recentLines);
-  pushSection(lines, '【典型错误】', mistakeLines);
-
-  if (lines.length === 0) return '';
-  return ['【学生长期学习档案 Student Brain】', ...lines].join('\n');
+  const text = [title, ...renderSections(sections)].join('\n');
+  return text.length > MAX_STUDENT_BRAIN_CONTEXT_LENGTH
+    ? `${text.slice(0, MAX_STUDENT_BRAIN_CONTEXT_LENGTH - 1)}…`
+    : text;
 }

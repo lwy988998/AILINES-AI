@@ -7,6 +7,7 @@ import { getCurrentUserFromRequest } from '@/lib/auth/currentUser';
 import { canUseFeature } from '@/lib/membership/permissions';
 import { checkUsageLimit, incrementUsage } from '@/lib/membership/usage';
 import { applyChargeToUsage, shouldChargeAssistantChat } from '@/lib/membership/billing';
+import { getStudentBrainPromptContext } from '@/lib/student-brain';
 import { createLogger, toLogError } from '@/lib/log';
 import { withRequestLogging } from '@/lib/log-context';
 
@@ -84,6 +85,25 @@ async function searchResourcesSafely(query: string): Promise<SearchResource[]> {
   }
 }
 
+/**
+ * 读取当前登录用户的 Student Brain 画像文本。
+ *
+ * - userId 只能来自服务端 session（route 里传 user?.id），客户端传入的 userId 一律忽略。
+ * - 未登录（匿名）直接返回空字符串，不会去查任何正式用户的数据。
+ * - 画像属于增强信息：查询失败只记一条不含私人内容的 warning，并退化为"没有画像"，
+ *   绝不让 learning-chat 整体失败。
+ */
+async function loadStudentBrainContextSafely(userId?: string): Promise<string> {
+  if (!userId) return '';
+
+  try {
+    return await getStudentBrainPromptContext(userId);
+  } catch (error) {
+    logger.warn('Learning chat student brain unavailable', { error: toLogError(error) });
+    return '';
+  }
+}
+
 export const POST = withRequestLogging(async (request: NextRequest) => {
   try {
     const rawBody = await request.json().catch(() => ({})) as ChatBody;
@@ -125,8 +145,14 @@ export const POST = withRequestLogging(async (request: NextRequest) => {
       messages: normalizeMessages(rawBody.messages),
     };
 
-    const resources = await searchResourcesSafely(buildSearchQuery(context));
-    const answer = await generateContextualLearningAnswer({ ...context, resources });
+    // Student Brain 与资源搜索并行：每次请求只读一次画像，且不额外增加响应延迟。
+    // loadStudentBrainContextSafely 内部已做失败隔离，画像读不到时只是不注入。
+    const [resources, studentBrainContext] = await Promise.all([
+      searchResourcesSafely(buildSearchQuery(context)),
+      loadStudentBrainContextSafely(user?.id),
+    ]);
+
+    const answer = await generateContextualLearningAnswer({ ...context, resources, studentBrainContext });
     // fallbackUsed 为 true 表示失败兜底/不可用回答：不扣 assistant_chat 额度。
     const charged = shouldChargeAssistantChat({ fallbackUsed: Boolean(answer.fallbackUsed) });
     if (charged) {

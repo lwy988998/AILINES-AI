@@ -46,6 +46,21 @@ export const MAX_MEMORY_SOURCE_LENGTH = 120;
 export const MAX_ID_LENGTH = 64;
 
 /**
+ * 注入 AI prompt 的学生画像最大字符数。
+ * 超出时按「节」从后往前裁剪（先丢典型错误、再丢近期学习…），保证结构完整，
+ * 而不是把整段文本从中间切断。
+ */
+export const MAX_STUDENT_BRAIN_CONTEXT_LENGTH = 4000;
+
+/** prompt 内单行文本上限：避免单条记忆或错题占满整个预算。 */
+export const STUDENT_BRAIN_CONTEXT_LINE_LIMITS = {
+  profile: 160,
+  memory: 220,
+  knowledge: 80,
+  mistake: 120,
+} as const;
+
+/**
  * getStudentBrain() 每次返回的最大条数。
  * 统一放在这里，避免 API / 服务层各自硬编码，也便于测试断言。
  */
