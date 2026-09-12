@@ -5,17 +5,15 @@
  * 这里负责 find-or-create，避免同一个知识点被重复登记。
  */
 
-import type { Prisma, PrismaClient } from '@prisma/client';
 import { prisma } from '@/lib/db/prisma';
 import { createLogger, toLogError } from '@/lib/log';
 import { StudentBrainStorageError, StudentBrainValidationError } from '@/lib/student-brain/errors';
+import type { StudentBrainDbClient } from '@/lib/student-brain/db';
 import { normalizeKnowledgePointName, normalizeOptionalTextWithLimit, normalizeSubject } from '@/lib/student-brain/identity';
 import { MAX_ID_LENGTH, MAX_KNOWLEDGE_POINT_DESCRIPTION_LENGTH } from '@/lib/student-brain/limits';
 import type { KnowledgePointInput } from '@/lib/student-brain/types';
 
 const logger = createLogger('student-brain');
-
-type DbClient = PrismaClient | Prisma.TransactionClient;
 
 export type KnowledgePointRecord = {
   id: string;
@@ -54,7 +52,7 @@ export function normalizeKnowledgePointInput(input: KnowledgePointInput): Normal
  */
 export async function resolveKnowledgePoint(
   input: KnowledgePointInput,
-  client: DbClient = prisma,
+  client: StudentBrainDbClient = prisma,
 ): Promise<KnowledgePointRecord> {
   const normalized = normalizeKnowledgePointInput(input);
 

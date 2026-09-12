@@ -5,14 +5,16 @@
  *   输入 userId + knowledgePoint + result(±confidence)
  *   自动维护 exposureCount / correctCount / incorrectCount / masteryScore / lastStudiedAt
  *
- * 「读现有掌握度 → 计算新分 → 写回」放在同一个交互式事务里，
- * 避免并发请求把计数器和分数算错。
+ * 「读现有掌握度 → 计算新分 → 写回」默认在同一个交互式事务里完成，
+ * 避免并发请求把计数器和分数算错；
+ * 调用方（例如自动学习回流）也可以传入自己的事务客户端，让多步写入原子提交。
  */
 
 import { prisma } from '@/lib/db/prisma';
 import { createLogger, toLogError } from '@/lib/log';
 import { toStudentBrainMastery } from '@/lib/student-brain/context';
 import type { StudentBrainMastery } from '@/lib/student-brain/context';
+import type { StudentBrainDbClient } from '@/lib/student-brain/db';
 import { StudentBrainStorageError, StudentBrainValidationError } from '@/lib/student-brain/errors';
 import { normalizeOptionalNumber, requireUserId } from '@/lib/student-brain/identity';
 import { resolveKnowledgePoint } from '@/lib/student-brain/knowledge';
@@ -47,7 +49,72 @@ export type UpdateKnowledgeMasteryResult = {
   mastery: StudentBrainMastery;
 };
 
-export async function updateKnowledgeMastery(input: UpdateKnowledgeMasteryInput): Promise<UpdateKnowledgeMasteryResult> {
+/** 真正执行读改写的那段逻辑，客户端由调用方决定（独立事务或外部事务）。 */
+async function applyMasteryUpdate(
+  client: StudentBrainDbClient,
+  params: {
+    userId: string;
+    knowledgePoint: KnowledgePointInput;
+    result: MasteryResult;
+    judgementConfidence: number;
+    studiedAt: Date;
+  },
+): Promise<UpdateKnowledgeMasteryResult> {
+  const { userId, judgementConfidence, studiedAt } = params;
+  const isCorrect = params.result === 'correct';
+
+  const knowledgePoint = await resolveKnowledgePoint(params.knowledgePoint, client);
+  const existing = await client.knowledgeMastery.findUnique({
+    where: { userId_knowledgePointId: { userId, knowledgePointId: knowledgePoint.id } },
+    select: { masteryScore: true, confidence: true },
+  });
+
+  const update = nextMasteryScore({
+    masteryScore: existing?.masteryScore ?? 0,
+    confidence: existing?.confidence ?? 0,
+    judgementConfidence,
+    result: params.result,
+  });
+
+  const row = await client.knowledgeMastery.upsert({
+    where: { userId_knowledgePointId: { userId, knowledgePointId: knowledgePoint.id } },
+    create: {
+      userId,
+      knowledgePointId: knowledgePoint.id,
+      masteryScore: update.masteryScore,
+      confidence: update.confidence,
+      exposureCount: 1,
+      correctCount: isCorrect ? 1 : 0,
+      incorrectCount: isCorrect ? 0 : 1,
+      lastStudiedAt: studiedAt,
+      lastEvaluatedAt: studiedAt,
+    },
+    update: {
+      masteryScore: update.masteryScore,
+      confidence: update.confidence,
+      exposureCount: { increment: 1 },
+      ...(isCorrect ? { correctCount: { increment: 1 } } : { incorrectCount: { increment: 1 } }),
+      lastStudiedAt: studiedAt,
+      lastEvaluatedAt: studiedAt,
+    },
+    include: MASTERY_INCLUDE,
+  });
+
+  return {
+    created: !existing,
+    delta: update.delta,
+    mastery: toStudentBrainMastery(row),
+  };
+}
+
+/**
+ * 更新知识点掌握度。
+ * @param client 可选：传入调用方的事务客户端时，本函数不再自己开事务（用于原子组合）。
+ */
+export async function updateKnowledgeMastery(
+  input: UpdateKnowledgeMasteryInput,
+  client?: StudentBrainDbClient,
+): Promise<UpdateKnowledgeMasteryResult> {
   const userId = requireUserId(input.userId);
 
   if (!isMasteryResult(input.result)) {
@@ -58,53 +125,17 @@ export async function updateKnowledgeMastery(input: UpdateKnowledgeMasteryInput)
     normalizeOptionalNumber(input.confidence, 'confidence') ?? DEFAULT_JUDGEMENT_CONFIDENCE,
   );
   const studiedAt = input.studiedAt instanceof Date ? input.studiedAt : new Date();
-  const isCorrect = input.result === 'correct';
+  const params = {
+    userId,
+    knowledgePoint: input.knowledgePoint,
+    result: input.result,
+    judgementConfidence,
+    studiedAt,
+  };
 
   try {
-    return await prisma.$transaction(async (tx) => {
-      const knowledgePoint = await resolveKnowledgePoint(input.knowledgePoint, tx);
-      const existing = await tx.knowledgeMastery.findUnique({
-        where: { userId_knowledgePointId: { userId, knowledgePointId: knowledgePoint.id } },
-        select: { masteryScore: true, confidence: true },
-      });
-
-      const update = nextMasteryScore({
-        masteryScore: existing?.masteryScore ?? 0,
-        confidence: existing?.confidence ?? 0,
-        judgementConfidence,
-        result: input.result,
-      });
-
-      const row = await tx.knowledgeMastery.upsert({
-        where: { userId_knowledgePointId: { userId, knowledgePointId: knowledgePoint.id } },
-        create: {
-          userId,
-          knowledgePointId: knowledgePoint.id,
-          masteryScore: update.masteryScore,
-          confidence: update.confidence,
-          exposureCount: 1,
-          correctCount: isCorrect ? 1 : 0,
-          incorrectCount: isCorrect ? 0 : 1,
-          lastStudiedAt: studiedAt,
-          lastEvaluatedAt: studiedAt,
-        },
-        update: {
-          masteryScore: update.masteryScore,
-          confidence: update.confidence,
-          exposureCount: { increment: 1 },
-          ...(isCorrect ? { correctCount: { increment: 1 } } : { incorrectCount: { increment: 1 } }),
-          lastStudiedAt: studiedAt,
-          lastEvaluatedAt: studiedAt,
-        },
-        include: MASTERY_INCLUDE,
-      });
-
-      return {
-        created: !existing,
-        delta: update.delta,
-        mastery: toStudentBrainMastery(row),
-      };
-    });
+    if (client) return await applyMasteryUpdate(client, params);
+    return await prisma.$transaction((tx) => applyMasteryUpdate(tx, params));
   } catch (error) {
     if (error instanceof StudentBrainValidationError) throw error;
     logger.error('update knowledge mastery failed', {

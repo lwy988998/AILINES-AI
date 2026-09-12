@@ -1,9 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { AlertTriangle, ArrowRight, CheckCircle2, ClipboardCheck, HelpCircle, ListChecks, RotateCcw, Trophy } from 'lucide-react';
 import { LearnCompletionButton } from '@/components/LearnCompletionButton';
+import { getOrCreateAnonymousId } from '@/lib/anonymousId';
+import { log } from '@/lib/log';
 import type { LearningAnswer } from '@/lib/learning/mockLearningAnswer';
 
 type CompletionProps = {
@@ -24,6 +26,8 @@ type LearnInteractiveLessonProps = {
   nextHref: string;
   planHref: string;
   myCoursesHref?: string;
+  /** 已登录时开启：小测作答会静默回流到 Student Brain（对用户完全不可见）。 */
+  evidenceTracking?: boolean;
 };
 
 type QuizItem = {
@@ -59,16 +63,47 @@ function buildQuiz(answer: LearningAnswer): QuizItem[] {
   return Array.isArray(answer.quiz) ? answer.quiz.filter(isValidQuizItem).slice(0, 5) : [];
 }
 
-export function LearnInteractiveLesson({ answer, completion, nextHref, planHref, myCoursesHref = '/my-courses' }: LearnInteractiveLessonProps) {
+export function LearnInteractiveLesson({ answer, completion, nextHref, planHref, myCoursesHref = '/my-courses', evidenceTracking = false }: LearnInteractiveLessonProps) {
   const [checkedSteps, setCheckedSteps] = useState<Record<number, boolean>>({});
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>({});
   const [lessonCompleted, setLessonCompleted] = useState(false);
+  const reportedQuizRef = useRef<Set<number>>(new Set());
   const quiz = useMemo(() => buildQuiz(answer), [answer]);
   const checkedCount = Object.values(checkedSteps).filter(Boolean).length;
   const answeredCount = Object.keys(selectedAnswers).length;
   const score = quiz.reduce((count, item, index) => count + (selectedAnswers[index] === item.answerIndex ? 1 : 0), 0);
   const quizComplete = quiz.length > 0 && answeredCount === quiz.length;
   const quizPassed = quiz.length > 0 && score / quiz.length >= 0.7;
+
+  /**
+   * 静默上报一次小测作答（Student Brain 自动回流 v0.1）。
+   * 判分在服务端完成，这里只上报「第几题、选了哪个选项」；
+   * 同一题只上报第一次选择，前端不产生任何提示、弹窗或状态变化。
+   */
+  function reportQuizAnswer(questionIndex: number, selectedIndex: number) {
+    if (!evidenceTracking) return;
+    if (reportedQuizRef.current.has(questionIndex)) return;
+    reportedQuizRef.current.add(questionIndex);
+
+    fetch('/api/learn/quiz-answer', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        courseId: completion.courseId,
+        anonymousId: getOrCreateAnonymousId(),
+        goal: completion.goal,
+        mode: completion.mode,
+        phaseIndex: completion.phaseIndex,
+        phaseName: completion.phaseName,
+        topicIndex: completion.topicIndex,
+        topicTitle: completion.topic,
+        questionIndex,
+        selectedIndex,
+      }),
+    }).catch((error) => {
+      log.warn('Quiz answer evidence report failed', error instanceof Error ? error.message : 'unknown');
+    });
+  }
 
   return (
     <>
@@ -166,7 +201,10 @@ export function LearnInteractiveLesson({ answer, completion, nextHref, planHref,
                               <button
                                 key={`${option}-${optionIndex}`}
                                 type="button"
-                                onClick={() => setSelectedAnswers((current) => ({ ...current, [questionIndex]: optionIndex }))}
+                                onClick={() => {
+                                  reportQuizAnswer(questionIndex, optionIndex);
+                                  setSelectedAnswers((current) => ({ ...current, [questionIndex]: optionIndex }));
+                                }}
                                 className={`w-full min-w-0 rounded-[var(--ailines-radius-md)] border px-4 py-3 text-left text-sm font-medium transition focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--ailines-focus)] ${
                                   answered && isAnswer
                                     ? 'border-[rgba(52,211,153,0.45)] bg-[rgba(52,211,153,0.14)] text-emerald-100'

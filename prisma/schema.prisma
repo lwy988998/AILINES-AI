@@ -55,6 +55,7 @@ model User {
   knowledgeMastery KnowledgeMastery[]
   studentMemories  StudentMemory[]
   mistakeRecords   MistakeRecord[]
+  brainEvidence    StudentBrainEvidence[]
 
   @@index([email])
   @@index([membershipTier])
@@ -269,6 +270,7 @@ model KnowledgePoint {
 
   mastery  KnowledgeMastery[]
   mistakes MistakeRecord[]
+  evidence StudentBrainEvidence[]
 
   @@unique([subject, name])
   @@index([subject])
@@ -353,4 +355,29 @@ model MistakeRecord {
   @@index([userId, resolved])
   @@index([courseId])
   @@index([knowledgePointId])
+}
+
+/// 自动学习回流 v0.1 — 已处理过的学习证据（幂等层）。
+/// 同一个 (userId, source, sourceId) 只会被计入 Student Brain 一次，
+/// 用来防止双击/重试/刷新/并发导致的重复加分与重复生成错题。
+/// 只记录「已经处理过」这个事实，不做 Event Sourcing。
+model StudentBrainEvidence {
+  id               String   @id @default(cuid())
+  userId           String
+  /// quiz | exercise | learning_card | assessment
+  source           String
+  /// 业务侧唯一事件标识（由服务端推导，客户端无法指定）
+  sourceId         String
+  knowledgePointId String?
+  /// correct | incorrect
+  result           String
+  /// 该证据被计入 Student Brain 的时间
+  processedAt      DateTime @default(now())
+  createdAt        DateTime @default(now())
+
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  knowledgePoint KnowledgePoint? @relation(fields: [knowledgePointId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, source, sourceId])
+  @@index([userId, processedAt])
 }

@@ -531,7 +531,7 @@ export default async function LearnPage({ searchParams }: LearnPageProps) {
           </div>
         </section>
 
-        <LearnInteractiveLesson answer={safeAnswer} completion={{ goal: courseGoal, mode, courseId, taskId, phaseIndex: location.phaseIndex, phaseName: location.phaseName, topicIndex: location.topicIndex, topic: location.topic, progressHref }} nextHref={nextHref} planHref={planHref} />
+        <LearnInteractiveLesson answer={safeAnswer} completion={{ goal: courseGoal, mode, courseId, taskId, phaseIndex: location.phaseIndex, phaseName: location.phaseName, topicIndex: location.topicIndex, topic: location.topic, progressHref }} nextHref={nextHref} planHref={planHref} evidenceTracking={Boolean(user)} />
 
         <section id="summary" className="grid gap-6 lg:grid-cols-2">
           <div className="liquid-surface min-w-0 p-4 sm:p-6">

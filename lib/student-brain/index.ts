@@ -131,6 +131,14 @@ export { STUDENT_BRAIN_LIMITS } from '@/lib/student-brain/limits';
 export { masteryLevelOf, nextMasteryScore } from '@/lib/student-brain/masteryScore';
 export { updateKnowledgeMastery } from '@/lib/student-brain/mastery';
 export type { UpdateKnowledgeMasteryInput, UpdateKnowledgeMasteryResult } from '@/lib/student-brain/mastery';
+export {
+  LEARNING_EVIDENCE_SOURCES,
+  buildEvidenceSourceId,
+  isLearningEvidenceSource,
+  normalizeSubject,
+  processLearningEvidence,
+} from '@/lib/student-brain/evidence';
+export type { LearningEvidence, LearningEvidenceOutcome, LearningEvidenceSource } from '@/lib/student-brain/evidence';
 export { addStudentMemory } from '@/lib/student-brain/memory';
 export type { AddStudentMemoryInput, AddStudentMemoryResult } from '@/lib/student-brain/memory';
 export { getOrCreateStudentProfile, getStudentProfile, updateStudentProfile } from '@/lib/student-brain/profile';
