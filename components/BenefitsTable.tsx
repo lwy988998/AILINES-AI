@@ -11,27 +11,28 @@ const benefitRows = [
 
 export function BenefitsTable() {
   return (
-    <section className="min-w-0 rounded-3xl border border-sky-100 bg-white p-4 shadow-sm shadow-sky-900/5 sm:p-8">
+    <section className="liquid-surface min-w-0 overflow-hidden p-4 sm:p-6 lg:p-8">
       <div className="mb-6">
-        <p className="text-sm font-semibold text-sky-700">权益对比</p>
-        <h2 className="mt-2 break-words text-2xl font-semibold tracking-tight text-slate-950">Free / Pro / Max 权限与额度</h2>
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--ailines-cyan)]">权益对比</p>
+        <h2 className="mt-2 break-words text-2xl font-semibold tracking-tight text-[var(--ailines-text)]">Free / Pro / Max 权限与额度</h2>
       </div>
-      <div className="max-w-full overflow-x-auto rounded-2xl border border-slate-200">
-        <table className="min-w-[720px] w-full border-collapse text-left text-sm">
-          <thead className="bg-sky-50 text-sky-900">
+      <div className="max-w-full overflow-x-auto">
+        <table className="liquid-table min-w-[680px]">
+          <thead>
             <tr>
               {['权益', 'Free', 'Pro', 'Max'].map((header) => (
-                <th key={header} className="border-b border-sky-100 px-4 py-3 font-semibold">
-                  {header}
-                </th>
+                <th key={header}>{header}</th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 text-slate-700">
+          <tbody>
             {benefitRows.map((row) => (
-              <tr key={row[0]} className="bg-white">
+              <tr key={row[0]}>
                 {row.map((cell, index) => (
-                  <td key={`${row[0]}-${index}-${cell}`} className={`px-4 py-4 ${index === 0 ? 'font-semibold text-slate-950' : ''}`}>
+                  <td
+                    key={`${row[0]}-${index}-${cell}`}
+                    className={index === 0 ? 'font-semibold text-[var(--ailines-text)]' : 'text-[var(--ailines-muted)]'}
+                  >
                     {cell}
                   </td>
                 ))}

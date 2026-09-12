@@ -1,7 +1,9 @@
+import Link from 'next/link';
 import { FloatingAilinesChat } from '@/components/assistant/FloatingAilinesChat';
 import { LastVisitedRecorder } from '@/components/course/LastVisitedRecorder';
 import { ProgressTracker } from '@/components/ProgressTracker';
 import { SiteHeader } from '@/components/site-header';
+import { LiquidEmptyState } from '@/components/ui/liquid-empty-state';
 import { getCurrentUser } from '@/lib/auth/currentUser';
 import { getCourseOwnedByRequester } from '@/lib/course/courseRepository';
 import { getCourseProgress, recomputeCourseProgress } from '@/lib/course/courseProgressRepository';
@@ -39,13 +41,20 @@ export default async function ProgressPage({ searchParams }: ProgressPageProps) 
 
   if (courseId && !ownedCourse) {
     return (
-      <main className="learn-app-page min-h-screen bg-[#f5f9ff]">
+      <main className="liquid-page mobile-app-page">
         <SiteHeader />
         <div className="mx-auto flex min-h-[70vh] w-full max-w-3xl items-center justify-center px-4 py-12 md:px-6">
-          <section className="rounded-3xl border border-amber-100 bg-white p-8 text-center shadow-sm shadow-sky-900/5">
-            <h1 className="text-3xl font-semibold tracking-tight text-slate-950">无法查看这个课程进度</h1>
-            <p className="mt-3 text-base leading-7 text-slate-600">这个课程不存在、已失效，或当前账号没有访问权限。</p>
-          </section>
+          <div className="w-full">
+            <LiquidEmptyState
+              title="无法查看这个课程进度"
+              description="这个课程不存在、已失效，或当前账号没有访问权限。"
+              action={
+                <Link href="/my-courses" className="liquid-button inline-flex min-h-11 px-5 text-sm">
+                  我的课堂
+                </Link>
+              }
+            />
+          </div>
         </div>
       </main>
     );
@@ -61,13 +70,20 @@ export default async function ProgressPage({ searchParams }: ProgressPageProps) 
 
   if (progressStages.length === 0) {
     return (
-      <main className="learn-app-page min-h-screen bg-[#f5f9ff]">
+      <main className="liquid-page mobile-app-page">
         <SiteHeader />
         <div className="mx-auto flex min-h-[70vh] w-full max-w-3xl items-center justify-center px-4 py-12 md:px-6">
-          <section className="rounded-3xl border border-amber-100 bg-white p-8 text-center shadow-sm shadow-sky-900/5">
-            <h1 className="text-3xl font-semibold tracking-tight text-slate-950">学习进度暂未生成完成</h1>
-            <p className="mt-3 text-base leading-7 text-slate-600">{buildUnavailableCourseContentNotice('这门课程的进度卡片')}</p>
-          </section>
+          <div className="w-full">
+            <LiquidEmptyState
+              title="学习进度暂未生成完成"
+              description={buildUnavailableCourseContentNotice('这门课程的进度卡片')}
+              action={
+                <Link href="/plan" className="liquid-button-secondary inline-flex min-h-11 px-5 text-sm">
+                  返回课程路线
+                </Link>
+              }
+            />
+          </div>
         </div>
       </main>
     );
@@ -84,7 +100,7 @@ export default async function ProgressPage({ searchParams }: ProgressPageProps) 
     .slice(0, 1000);
 
   return (
-    <main className="learn-app-page min-h-screen bg-[#f5f9ff]">
+    <main className="liquid-page mobile-app-page">
       {courseId ? <LastVisitedRecorder courseId={courseId} goal={goal} mode={mode} lastPageType="progress" /> : null}
       <SiteHeader />
       <ProgressTracker goal={goal} mode={mode} courseId={courseId} anonymousId={ownedCourse?.anonymousId || anonymousId} title={title} courseProgress={courseProgress} initialStages={progressStages} />

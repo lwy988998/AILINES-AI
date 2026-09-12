@@ -19,16 +19,16 @@ const faqs = [
 
 export function MembershipFAQ() {
   return (
-    <section className="rounded-3xl border border-sky-100 bg-white p-6 shadow-sm shadow-sky-900/5 sm:p-8">
+    <section className="liquid-surface p-5 sm:p-6 lg:p-8">
       <div className="mb-6">
-        <p className="text-sm font-semibold text-sky-700">FAQ</p>
-        <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-950">常见问题</h2>
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--ailines-cyan)]">FAQ</p>
+        <h2 className="mt-2 text-2xl font-semibold tracking-tight text-[var(--ailines-text)]">常见问题</h2>
       </div>
       <div className="grid gap-4 md:grid-cols-2">
         {faqs.map((faq) => (
-          <article key={faq.question} className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
-            <h3 className="text-base font-semibold text-slate-950">{faq.question}</h3>
-            <p className="mt-3 text-sm leading-6 text-slate-600">{faq.answer}</p>
+          <article key={faq.question} className="liquid-surface-soft p-4 sm:p-5">
+            <h3 className="text-base font-semibold text-[var(--ailines-text)]">{faq.question}</h3>
+            <p className="mt-3 text-sm leading-6 text-[var(--ailines-muted)]">{faq.answer}</p>
           </article>
         ))}
       </div>

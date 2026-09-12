@@ -187,55 +187,56 @@ export function CourseHistoryButton() {
         type="button"
         onClick={() => setIsOpen((current) => !current)}
         aria-expanded={isOpen}
-        className="inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-sky-100 bg-white/80 px-3 py-1.5 text-sm font-semibold text-sky-800 shadow-sm transition hover:border-sky-200 hover:bg-sky-50 focus:outline-none focus:ring-2 focus:ring-sky-300"
+        className="ail-header-ghost inline-flex shrink-0 whitespace-nowrap text-xs font-semibold sm:text-sm"
       >
-        历史课堂
+        <span className="hidden sm:inline">历史课堂</span>
+        <span className="sm:hidden">历史</span>
         <ChevronDown className={`h-3.5 w-3.5 transition ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
       {isOpen ? (
-        <div className="fixed left-3 right-3 top-14 z-50 mt-3 max-h-[calc(100dvh-4rem)] overflow-y-auto rounded-3xl border border-slate-200 bg-white p-3 text-left shadow-xl shadow-slate-900/12 sm:absolute sm:left-0 sm:right-auto sm:top-full sm:w-[min(22rem,calc(100vw-2rem))]">
-          <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-1 pb-3">
+        <div className="ail-header-panel absolute left-0 top-full z-50 mt-2 max-h-[calc(100dvh-6rem)] w-[min(22rem,calc(100vw-2.5rem))] overflow-y-auto p-3 text-left">
+          <div className="flex items-center justify-between gap-3 border-b border-[color:var(--ail-hdr-panel-border)] px-1 pb-3">
             <div>
-              <p className="text-sm font-semibold text-slate-950">历史课堂</p>
-              <p className="mt-0.5 text-xs text-slate-500">最多显示最近 5 条课程{usingLocalFallback ? ' · 本地缓存' : ''}</p>
+              <p className="text-sm font-semibold text-[var(--ail-hdr-text)]">历史课堂</p>
+              <p className="ail-header-muted mt-0.5 text-xs">最多显示最近 5 条课程{usingLocalFallback ? ' · 本地缓存' : ''}</p>
             </div>
             <button
               type="button"
               onClick={() => setIsOpen(false)}
               aria-label="关闭历史课堂"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-300"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[var(--ail-hdr-link)] transition hover:bg-[var(--ail-hdr-link-hover-bg)] hover:text-[var(--ail-hdr-link-hover-text)] focus:outline-none focus:ring-2 focus:ring-[color:var(--ail-hdr-ring)]"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
 
           {isLoading ? (
-            <div className="mt-3 flex items-center justify-center gap-2 rounded-2xl bg-slate-50 px-4 py-6 text-center text-sm font-medium text-slate-500">
+            <div className="ail-header-panel-soft ail-header-muted mt-3 flex items-center justify-center gap-2 px-4 py-6 text-center text-sm font-medium">
               <Loader2 className="h-4 w-4 animate-spin" />
               正在加载历史课堂
             </div>
           ) : history.length === 0 ? (
-            <div className="mt-3 rounded-2xl bg-slate-50 px-4 py-6 text-center text-sm font-medium text-slate-500">暂无历史课堂</div>
+            <div className="ail-header-panel-soft ail-header-muted mt-3 px-4 py-6 text-center text-sm font-medium">暂无历史课堂</div>
           ) : (
             <div className="mt-3 space-y-2">
               {history.map((item) => (
                 <div
                   key={item.id}
-                  className="group flex min-w-0 flex-col gap-2 rounded-2xl border border-slate-100 bg-white p-2 transition hover:border-sky-200 hover:bg-sky-50/70 sm:flex-row sm:items-stretch"
+                  className="group flex min-w-0 flex-col gap-2 rounded-2xl border border-[color:var(--ail-hdr-panel-border)] bg-[var(--ail-hdr-panel-soft)] p-2 transition hover:border-[color:var(--ail-hdr-hover-border)] sm:flex-row sm:items-stretch"
                 >
                   <Link
                     href={item.href}
                     onClick={() => setIsOpen(false)}
-                    className="min-w-0 flex-1 rounded-xl p-1 focus:outline-none focus:ring-2 focus:ring-sky-300"
+                    className="min-w-0 flex-1 rounded-xl p-1 focus:outline-none focus:ring-2 focus:ring-[color:var(--ail-hdr-ring)]"
                   >
-                    <p className="truncate text-sm font-semibold text-slate-950">{item.title || item.goal}</p>
-                    <p className="mt-1 truncate text-xs text-slate-500">{item.goal}</p>
+                    <p className="truncate text-sm font-semibold text-[var(--ail-hdr-text)]">{item.title || item.goal}</p>
+                    <p className="ail-header-muted mt-1 truncate text-xs">{item.goal}</p>
                     <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
-                      <span className="rounded-full bg-sky-100 px-2 py-1 font-medium text-sky-800">{getModeLabel(item.mode)}</span>
-                      {item.legacy ? <span className="rounded-full bg-amber-100 px-2 py-1 font-medium text-amber-800">旧记录</span> : null}
-                      {item.progress ? <span className="rounded-full bg-emerald-50 px-2 py-1 font-medium text-emerald-700">进度：{item.progress.overallPercent}%</span> : null}
-                      <span className="text-slate-400">{formatHistoryTime(item.updatedAt)}</span>
+                      <span className="rounded-full bg-sky-500/15 px-2 py-1 font-medium text-sky-200">{getModeLabel(item.mode)}</span>
+                      {item.legacy ? <span className="rounded-full bg-amber-500/15 px-2 py-1 font-medium text-amber-200">旧记录</span> : null}
+                      {item.progress ? <span className="rounded-full bg-emerald-500/15 px-2 py-1 font-medium text-emerald-200">进度：{item.progress.overallPercent}%</span> : null}
+                      <span className="ail-header-muted opacity-70">{formatHistoryTime(item.updatedAt)}</span>
                     </div>
                   </Link>
                   <div className="flex shrink-0 flex-row items-center justify-between gap-2 py-1 pr-1 sm:flex-col sm:items-end">
@@ -243,7 +244,7 @@ export function CourseHistoryButton() {
                       <Link
                         href={item.progress?.lastVisitedUrl || item.href}
                         onClick={() => setIsOpen(false)}
-                        className="inline-flex min-h-9 items-center justify-center rounded-full bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-sky-700 focus:outline-none focus:ring-2 focus:ring-sky-300"
+                        className="ail-header-cta inline-flex min-h-9 justify-center py-1.5 text-xs"
                       >
                         {item.legacy ? '重新生成' : '继续学习'}
                       </Link>
@@ -251,7 +252,7 @@ export function CourseHistoryButton() {
                         <Link
                           href={item.href}
                           onClick={() => setIsOpen(false)}
-                          className="inline-flex min-h-9 items-center justify-center rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-sky-200 hover:text-sky-700 focus:outline-none focus:ring-2 focus:ring-sky-300"
+                          className="ail-header-ghost inline-flex min-h-9 justify-center py-1.5 text-xs no-underline"
                         >
                           查看课程
                         </Link>
@@ -261,7 +262,7 @@ export function CourseHistoryButton() {
                       type="button"
                       onClick={() => handleRemove(item.id)}
                       aria-label={`删除历史课堂 ${item.title || item.goal}`}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-full text-slate-300 transition hover:bg-red-50 hover:text-red-600 focus:outline-none focus:ring-2 focus:ring-red-200"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[var(--ail-hdr-link)] opacity-70 transition hover:bg-[var(--ail-hdr-danger-bg)] hover:text-[var(--ail-hdr-danger)] hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-[color:var(--ail-hdr-ring)]"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>

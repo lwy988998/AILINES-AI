@@ -268,7 +268,7 @@ export function GoalForm() {
   const submitLabel = modeValue === 'image' ? '生成图片' : modeValue === 'lite' ? '开始快速规划' : '生成深度课程';
 
   return (
-    <div className="w-full max-w-full rounded-[24px] border border-slate-200/70 bg-white/95 p-1.5 text-left shadow-xl shadow-sky-950/10 backdrop-blur-md transition-all duration-200 hover:border-sky-100 hover:shadow-sky-950/15 md:rounded-[28px] md:p-2.5 md:shadow-2xl">
+    <div className="liquid-surface liquid-edge-highlight liquid-glow w-full max-w-full p-1.5 text-left md:p-2.5">
       <form onSubmit={handleSubmit}>
         <label htmlFor="learning-goal" className="sr-only">
           你的学习目标
@@ -276,9 +276,9 @@ export function GoalForm() {
         <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
         <input type="hidden" name="mode" value={modeValue} />
 
-        <div className="overflow-hidden rounded-[22px] border border-slate-100 bg-white transition focus-within:border-sky-300 focus-within:ring-4 focus-within:ring-sky-100 md:rounded-[24px]">
+        <div className="liquid-field overflow-hidden">
           <div className="px-3 pb-3 pt-3 md:px-5 md:pb-4 md:pt-4">
-            <div className="mb-2 hidden items-center gap-2 text-sm font-semibold text-sky-800 md:flex">
+            <div className="mb-2 hidden items-center gap-2 text-sm font-semibold text-[var(--ailines-cyan)] md:flex">
               <Sparkles className="h-4 w-4" />
               今天你想学什么？
             </div>
@@ -295,14 +295,14 @@ export function GoalForm() {
               }}
               placeholder={modeValue === 'image' ? '描述你想生成的图片，例如：未来感 AI 学习助手海报' : '输入你的学习目标，例如：中考英语阅读理解提分、Python 零基础入门、学习摄影构图'}
               rows={3}
-              className="block min-h-16 w-full resize-none border-0 bg-transparent text-base leading-7 text-slate-950 outline-none placeholder:text-slate-400 md:min-h-[120px] md:text-lg lg:min-h-[140px]"
+              className="block min-h-16 w-full resize-none border-0 bg-transparent text-base leading-7 text-[var(--ailines-text)] outline-none placeholder:text-[color:rgba(168,188,216,0.55)] md:min-h-[120px] md:text-lg lg:min-h-[140px]"
             />
             <div className="mt-2 flex flex-col items-stretch gap-2 md:flex-row md:flex-wrap md:items-center md:justify-between">
               <button
                 type="button"
                 aria-label="上传图片"
                 onClick={() => fileInputRef.current?.click()}
-                className="hidden min-h-11 items-center justify-center gap-2 rounded-xl border border-sky-100 bg-sky-50 px-3 text-sm font-semibold text-sky-800 interactive-button transition hover:border-sky-200 hover:bg-sky-100 focus:outline-none focus:ring-2 focus:ring-sky-300 md:inline-flex"
+                className="liquid-button-ghost hidden min-h-11 px-3 text-sm md:inline-flex"
               >
                 <Plus className="h-4 w-4" />
                 上传参考图
@@ -310,7 +310,7 @@ export function GoalForm() {
               <button
                 type="submit"
                 disabled={isWorking}
-                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-sky-700 px-5 text-sm font-semibold text-white shadow-sm shadow-sky-900/20 interactive-button transition hover:bg-sky-800 focus:outline-none focus:ring-4 focus:ring-sky-200 disabled:cursor-not-allowed disabled:bg-sky-400"
+                className="liquid-button inline-flex min-h-11 shrink-0 px-5 text-sm disabled:cursor-not-allowed"
               >
                 {isAnalyzingImage ? '识别中...' : isWorking ? '准备生成...' : submitLabel}
                 <ArrowRight className="h-4 w-4" />
@@ -318,7 +318,7 @@ export function GoalForm() {
             </div>
           </div>
 
-          <div className="hidden grid-cols-3 gap-1 border-t border-slate-100 bg-slate-50/70 p-1 md:grid md:gap-0 md:p-0">
+          <div className="hidden grid-cols-3 gap-1 border-t border-[color:rgba(255,255,255,0.08)] p-1 md:grid md:gap-0 md:p-0">
             {planningModes.map((mode, index) => {
               const selected = modeValue === mode.value;
 
@@ -332,17 +332,19 @@ export function GoalForm() {
                   data-selected={selected ? 'true' : 'false'}
                   className={[
                     'min-h-12 w-full rounded-2xl px-3 py-2 text-center interactive-button transition-all sm:px-2 md:min-h-[92px] md:rounded-none md:px-5 md:py-3 md:text-left',
-                    index > 0 ? 'md:border-l md:border-slate-200' : '',
-                    'focus:outline-none focus:ring-2 focus:ring-inset focus:ring-sky-400',
-                    selected ? 'bg-white text-sky-900 shadow-sm md:shadow-[inset_0_3px_0_#0284c7]' : 'text-slate-600 hover:bg-white hover:text-slate-950',
+                    index > 0 ? 'md:border-l md:border-[color:rgba(255,255,255,0.08)]' : '',
+                    'focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[color:var(--ail-hdr-ring)]',
+                    selected
+                      ? 'bg-white/10 text-white shadow-[inset_0_3px_0_var(--ailines-cyan)]'
+                      : 'text-[var(--ailines-muted)] hover:bg-white/5 hover:text-white',
                   ].join(' ')}
                 >
                   <span className="flex flex-wrap items-center justify-center gap-1 text-sm font-semibold sm:text-xs md:justify-start md:gap-2 md:text-base">
                     {mode.title}
-                    {mode.value === 'deep' ? <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[11px] font-bold text-sky-700">推荐</span> : null}
-                    {mode.value === 'deep' && membershipLoaded && !canUseDeepPlan ? <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-700">Pro</span> : null}
+                    {mode.value === 'deep' ? <span className="rounded-full bg-sky-400/20 px-2 py-0.5 text-[11px] font-bold text-sky-200">推荐</span> : null}
+                    {mode.value === 'deep' && membershipLoaded && !canUseDeepPlan ? <span className="rounded-full bg-amber-400/20 px-2 py-0.5 text-[11px] font-bold text-amber-200">Pro</span> : null}
                   </span>
-                  <span className="mt-1 hidden text-xs leading-5 text-slate-500 md:block md:text-sm">{mode.description}</span>
+                  <span className="mt-1 hidden text-xs leading-5 text-[var(--ailines-muted)] md:block md:text-sm">{mode.description}</span>
                 </button>
               );
             })}
@@ -350,21 +352,21 @@ export function GoalForm() {
         </div>
 
         {selectedImageFile && selectedImagePreviewUrl ? (
-          <div className="mt-2.5 flex items-center gap-3 rounded-2xl border border-sky-100 bg-sky-50/70 p-3 text-left animate-soft-pop">
+          <div className="liquid-surface-soft mt-2.5 flex items-center gap-3 p-3 text-left animate-soft-pop">
             <img
               src={selectedImagePreviewUrl}
               alt={selectedImageFile.name || '已上传图片预览'}
-              className="h-16 w-16 shrink-0 rounded-xl border border-white object-cover shadow-sm"
+              className="h-16 w-16 shrink-0 rounded-xl border border-white/20 object-cover shadow-sm"
             />
             <div className="min-w-0 flex-1">
-              <p className="break-words text-sm font-semibold text-slate-900">{selectedImageFile.name}</p>
-              <p className="mt-1 text-xs text-slate-500">{formatFileSize(selectedImageFile.size)} · {modeValue === 'image' ? '生图请先使用文字描述' : '将结合图片内容生成学习目标'}</p>
+              <p className="break-words text-sm font-semibold text-[var(--ailines-text)]">{selectedImageFile.name}</p>
+              <p className="mt-1 text-xs text-[var(--ailines-muted)]">{formatFileSize(selectedImageFile.size)} · {modeValue === 'image' ? '生图请先使用文字描述' : '将结合图片内容生成学习目标'}</p>
             </div>
             <button
               type="button"
               aria-label="移除图片"
               onClick={clearSelectedImage}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 interactive-button transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 focus:outline-none focus:ring-2 focus:ring-red-200"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-[var(--ailines-muted)] interactive-button transition hover:border-red-400/40 hover:bg-red-500/15 hover:text-red-200 focus:outline-none focus:ring-2 focus:ring-red-400/40"
             >
               <X className="h-4 w-4" />
             </button>
@@ -372,9 +374,9 @@ export function GoalForm() {
         ) : null}
 
         {imageError ? (
-          <div className="mt-2.5 rounded-2xl bg-amber-50 px-3 py-2 text-sm font-medium text-amber-700 animate-soft-pop">
+          <div className="liquid-alert-warn mt-2.5 text-sm font-medium animate-soft-pop">
             <p>{imageError}</p>
-            {imageError.includes('Pro 功能') ? <a href="/membership" className="mt-2 inline-flex font-semibold text-sky-800 underline underline-offset-4">查看会员方案</a> : null}
+            {imageError.includes('Pro 功能') ? <a href="/membership" className="mt-2 inline-flex font-semibold text-sky-200 underline underline-offset-4">查看会员方案</a> : null}
           </div>
         ) : null}
       </form>
@@ -396,7 +398,7 @@ export function GoalForm() {
             key={example}
             type="button"
             onClick={() => setGoalValue(example)}
-            className="min-w-0 rounded-full border border-sky-100 bg-white/70 px-3 py-2 text-left text-sm font-medium text-sky-900 interactive-button transition hover:border-sky-200 hover:bg-sky-50 focus:outline-none focus:ring-2 focus:ring-sky-300 sm:text-center md:break-words"
+            className="min-w-0 rounded-full border border-[color:rgba(255,255,255,0.12)] bg-white/[0.06] px-3 py-2 text-left text-sm font-medium text-[var(--ailines-text)] interactive-button transition hover:border-[color:var(--ail-hdr-hover-border)] hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-[color:var(--ail-hdr-ring)] sm:text-center md:break-words"
           >
             {example}
           </button>

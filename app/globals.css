@@ -1,8 +1,13 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f5f9ff;
-  --foreground: #0f2747;
+  /* 全站已统一为深空 Liquid 画布。body 底色也设为深色，
+     避免路由切换 / 橡皮筋滚动时出现浅色白闪。
+     color-scheme: dark 让原生控件（input、select、滚动条、日期选择器）
+     在 Chrome / Edge / Electron / Android WebView 中同步渲染为深色。 */
+  color-scheme: dark;
+  --background: #060b1a;
+  --foreground: #eaf2ff;
 }
 
 * {
@@ -281,8 +286,8 @@ textarea {
 }
 .interactive-card:hover {
   transform: translateY(-2px);
-  border-color: rgb(186 230 253);
-  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.08);
+  border-color: rgba(56, 189, 248, 0.45);
+  box-shadow: 0 16px 36px -22px rgba(2, 6, 23, 0.9);
 }
 
 .interactive-button {
@@ -327,11 +332,8 @@ textarea {
 }
 
 @media (max-width: 640px) {
-  .mobile-app-page section,
-  .learn-app-page section {
-    border-color: rgba(226, 232, 240, 0.82) !important;
-  }
-
+  /* 全站已统一深色 Liquid 画布：这里不再强制任何浅色描边，
+     否则会把 alert 的语义色（成功绿 / 警告琥珀 / 危险红）覆盖成玻璃描边。 */
   .learn-app-page pre,
   .learn-app-page code,
   .mobile-app-page pre,
@@ -340,5 +342,1449 @@ textarea {
     overflow-x: auto;
     white-space: pre-wrap;
     word-break: break-word;
+  }
+}
+
+/* ==========================================================================
+   AILINES Liquid UI — Phase 1 Design System
+   --------------------------------------------------------------------------
+   深空液态 / 冰晶玻璃。
+   原则：
+   1. 颜色与玻璃参数集中在下面的 token，页面只复用 class，不再复制 Tailwind。
+   2. 大面积背景一律用 CSS gradient（无 blur、无 JS、无 WebGL）；
+      只有真实玻璃 UI 使用 backdrop-filter，避免移动端 GPU 过载。
+   3. 所有动画都是轻量 CSS，并提供 prefers-reduced-motion 降级。
+   4. backdrop-filter 不可用时，玻璃降级为足够不透明的底色，保证可读性。
+   ========================================================================== */
+
+:root {
+  /* --- 画布 --- */
+  --ailines-bg: #060b1a;
+  --ailines-bg-secondary: #0b1530;
+
+  /* --- 液态玻璃 --- */
+  --ailines-glass: rgba(255, 255, 255, 0.06);
+  --ailines-glass-strong: rgba(255, 255, 255, 0.1);
+  --ailines-glass-soft: rgba(255, 255, 255, 0.035);
+  --ailines-glass-border: rgba(255, 255, 255, 0.14);
+  --ailines-glass-highlight: rgba(255, 255, 255, 0.34);
+
+  /* --- 蓝青紫折射光 --- */
+  --ailines-primary: #3b82f6;
+  --ailines-cyan: #22d3ee;
+  --ailines-violet: #8b5cf6;
+
+  /* --- 文本 --- */
+  --ailines-text: #eaf2ff;
+  --ailines-muted: #a8bcd8;
+
+  /* --- 光晕 --- */
+  --ailines-glow: rgba(56, 189, 248, 0.3);
+  --ailines-glow-soft: rgba(56, 189, 248, 0.16);
+
+  /* --- 玻璃模糊强度（移动端下调） --- */
+  --ailines-blur: 22px;
+  --ailines-blur-strong: 34px;
+
+  /* --- Header token：默认 = 浅色（Phase 2 页面沿用，视觉不回归） --- */
+  --ail-hdr-bg: rgba(255, 255, 255, 0.86);
+  --ail-hdr-border: rgba(226, 232, 240, 0.78);
+  --ail-hdr-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0));
+  --ail-hdr-shadow: 0 10px 30px -22px rgba(15, 23, 42, 0.45);
+  --ail-hdr-blur: 20px;
+  --ail-hdr-text: #0c4a6e;
+  --ail-hdr-link: #475569;
+  --ail-hdr-link-hover-bg: rgba(14, 165, 233, 0.1);
+  --ail-hdr-link-hover-text: #075985;
+  --ail-hdr-ghost-bg: rgba(255, 255, 255, 0.8);
+  --ail-hdr-chip-bg: rgba(14, 165, 233, 0.1);
+  --ail-hdr-chip-text: #075985;
+  --ail-hdr-tier-bg: rgba(245, 158, 11, 0.14);
+  --ail-hdr-tier-text: #92400e;
+  --ail-hdr-cta-image: linear-gradient(180deg, #0ea5e9, #0369a1);
+  --ail-hdr-cta-shadow: 0 12px 26px -18px rgba(3, 105, 161, 0.85);
+  --ail-hdr-hover-border: rgba(56, 189, 248, 0.45);
+  --ail-hdr-panel-bg: rgba(255, 255, 255, 0.96);
+  --ail-hdr-panel-soft: rgba(241, 245, 249, 0.9);
+  --ail-hdr-panel-border: rgba(226, 232, 240, 0.9);
+  --ail-hdr-ring: rgba(56, 189, 248, 0.55);
+  --ail-hdr-danger: #dc2626;
+  --ail-hdr-danger-bg: rgba(239, 68, 68, 0.1);
+}
+
+/* --------------------------------------------------------------------------
+   1. 深空画布 —— 纯 gradient，动态漂移用 transform（GPU 合成，不重绘）
+   -------------------------------------------------------------------------- */
+
+.liquid-page {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  max-width: 100%;
+  overflow-x: hidden;
+  background-color: var(--ailines-bg);
+  color: var(--ailines-text);
+
+  /* 深色页面上 Header 自动切换为深色玻璃（Phase 2 浅色页不受影响） */
+  --ail-hdr-bg: rgba(22, 34, 66, 0.66);
+  --ail-hdr-border: rgba(255, 255, 255, 0.16);
+  --ail-hdr-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.015));
+  --ail-hdr-shadow: 0 16px 40px -26px rgba(0, 0, 0, 0.95), 0 2px 10px -6px rgba(0, 0, 0, 0.6);
+  --ail-hdr-text: #eaf2ff;
+  --ail-hdr-link: #b9cbe6;
+  --ail-hdr-link-hover-bg: rgba(255, 255, 255, 0.08);
+  --ail-hdr-link-hover-text: #ffffff;
+  --ail-hdr-ghost-bg: rgba(255, 255, 255, 0.07);
+  --ail-hdr-chip-bg: rgba(56, 189, 248, 0.14);
+  --ail-hdr-chip-text: #bfe6ff;
+  --ail-hdr-tier-bg: rgba(245, 158, 11, 0.16);
+  --ail-hdr-tier-text: #fcd34d;
+  --ail-hdr-cta-image: linear-gradient(180deg, #38bdf8, #2563eb);
+  --ail-hdr-cta-shadow: 0 14px 30px -16px rgba(56, 189, 248, 0.85);
+  --ail-hdr-panel-bg: rgba(10, 17, 36, 0.9);
+  --ail-hdr-panel-soft: rgba(255, 255, 255, 0.05);
+  --ail-hdr-panel-border: rgba(255, 255, 255, 0.12);
+  --ail-hdr-danger: #fca5a5;
+  --ail-hdr-danger-bg: rgba(239, 68, 68, 0.14);
+}
+
+.liquid-page::before,
+.liquid-page::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* 静态 mesh：Deep Navy 基底 + 蓝/青/紫折射光源，克制、低对比 */
+.liquid-page::before {
+  z-index: -2;
+  background:
+    radial-gradient(54rem 38rem at 8% -10%, rgba(37, 99, 235, 0.44), transparent 60%),
+    radial-gradient(46rem 34rem at 94% -2%, rgba(34, 211, 238, 0.26), transparent 62%),
+    radial-gradient(58rem 42rem at 50% 118%, rgba(124, 58, 237, 0.34), transparent 64%),
+    radial-gradient(34rem 26rem at 14% 58%, rgba(56, 189, 248, 0.16), transparent 66%),
+    radial-gradient(36rem 28rem at 88% 48%, rgba(139, 92, 246, 0.14), transparent 66%),
+    linear-gradient(180deg, #070d1f 0%, #050a18 50%, #04070f 100%);
+}
+
+/* 极轻背景漂移 */
+.liquid-page::after {
+  z-index: -1;
+  inset: -16%;
+  background:
+    radial-gradient(32rem 26rem at 22% 30%, rgba(56, 189, 248, 0.18), transparent 62%),
+    radial-gradient(30rem 24rem at 78% 70%, rgba(139, 92, 246, 0.16), transparent 64%);
+  animation: liquid-drift 38s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes liquid-drift {
+  0% {
+    transform: translate3d(-2%, -1.5%, 0) scale(1);
+  }
+
+  50% {
+    transform: translate3d(1.5%, 1%, 0) scale(1.06);
+  }
+
+  100% {
+    transform: translate3d(2.5%, -1%, 0) scale(1.02);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2. 液态玻璃表面
+   -------------------------------------------------------------------------- */
+
+.liquid-surface,
+.liquid-surface-soft,
+.liquid-surface-strong {
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background-color: rgba(13, 22, 46, 0.42);
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(255, 255, 255, 0.035) 52%,
+    rgba(255, 255, 255, 0.055) 100%
+  );
+  -webkit-backdrop-filter: blur(var(--ailines-blur)) saturate(155%);
+  backdrop-filter: blur(var(--ailines-blur)) saturate(155%);
+  box-shadow:
+    inset 0 1px 0 0 var(--ailines-glass-highlight),
+    inset 0 0 80px -26px rgba(56, 189, 248, 0.24),
+    0 28px 70px -34px rgba(2, 6, 23, 0.95);
+}
+
+/* 主玻璃面板 */
+.liquid-surface {
+  border-radius: 1.5rem;
+}
+
+/* 内层柔和玻璃：不投影、更轻，用于卡片内部的小块 */
+.liquid-surface-soft {
+  border-radius: 1.125rem;
+  border-color: rgba(255, 255, 255, 0.12);
+  background-color: rgba(16, 26, 52, 0.4);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.025));
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.18);
+}
+
+/* 并排小卡片：底子比 soft 更实一点。
+   玻璃的观感会随背后的光变化，并排卡片落在不同光区就会“有的亮有的暗”，
+   看起来像被禁用；这里提高不透明度让同排卡片观感一致。 */
+.liquid-surface-card {
+  background-color: rgba(19, 30, 58, 0.66);
+}
+
+/* 强调玻璃：更厚、更清晰，用于登录/注册主卡片 */
+.liquid-surface-strong {
+  border-radius: 1.75rem;
+  border-color: rgba(255, 255, 255, 0.18);
+  background-color: rgba(12, 21, 44, 0.68);
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.13) 0%,
+    rgba(255, 255, 255, 0.04) 55%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  -webkit-backdrop-filter: blur(var(--ailines-blur-strong)) saturate(165%);
+  backdrop-filter: blur(var(--ailines-blur-strong)) saturate(165%);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.28),
+    inset 0 0 90px -30px rgba(56, 189, 248, 0.18),
+    0 34px 90px -40px rgba(2, 6, 23, 0.98);
+}
+
+/* 细高光边缘（顶部一条折射光） */
+.liquid-edge-highlight::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--ailines-glass-highlight), transparent);
+}
+
+/* 环境光晕 */
+.liquid-glow {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 30px 80px -40px var(--ailines-glow);
+}
+
+/* Logo 阴影：只用于提高边缘分离度。
+   Logo 本体不做任何发光 / 提亮 / 模糊 / 混合（品牌 Logo 必须保持实体清晰）。 */
+.liquid-logo {
+  filter: drop-shadow(0 4px 12px rgba(3, 12, 30, 0.22));
+}
+
+/* 首页 Hero 的 Logo 衬托光（柔和雾化光池）。
+   ------------------------------------------------------------------------
+   为什么必须“宽”：原 Logo 是深蓝墨迹，在 Deep Navy 上几乎没有亮度对比。
+   Logo 的 AILINES AI 字标横跨整个 Logo 宽度、小字在最底部，所以衬托光必须
+   铺满整个 Logo footprint，否则字标会落在光的暗衰减区里 → 对比度趋近 0。
+   旧版光池亮核太窄（只盖住中间无限符号），这正是字标发淡、小字看不清的根因。
+   做法：尺寸用 % 跟随 Logo（父容器 = Logo 尺寸），各断点自动等比缩放；
+   峰值不透明度下调，颜色由饱和青蓝改为偏白的冰蓝 → 光退到背景层，
+   不再出现“一团 cyan 光”，同时字标对比度提升到可读区间。
+   层次：光 z-index:0，Logo z-index:2，光永远在 Logo 之后。
+   ------------------------------------------------------------------------ */
+.liquid-hero-halo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 0;
+  /* 略宽于高：读起来像一条环境光带，而不是一束圆形聚光。
+     尺寸取“刚好覆盖字标宽度”的最小值，避免变成一大片灰雾。 */
+  width: 205%;
+  height: 161%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-image: radial-gradient(
+    ellipse closest-side,
+    rgba(202, 231, 255, 0.62) 0%,
+    rgba(198, 229, 255, 0.6) 34%,
+    rgba(186, 224, 255, 0.55) 52%,
+    rgba(162, 213, 253, 0.44) 66%,
+    rgba(126, 197, 250, 0.28) 78%,
+    rgba(84, 183, 246, 0.13) 89%,
+    rgba(56, 189, 248, 0.04) 96%,
+    transparent 100%
+  );
+}
+
+/* 冰蓝光池：深蓝 Logo 在深空背景上的可读性来源。
+   收得紧、核心亮、衰减快 —— 是“一池光”，不是一片灰雾。
+   纯 radial-gradient，无 blur / 无 JS；Logo 像素完全不动。 */
+.liquid-bloom {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 0;
+  width: min(26rem, 124vw);
+  height: min(26rem, 124vw);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-image: radial-gradient(
+    closest-side,
+    rgba(150, 220, 255, 0.78) 0%,
+    rgba(132, 210, 253, 0.68) 18%,
+    rgba(110, 198, 250, 0.56) 32%,
+    rgba(88, 184, 247, 0.42) 46%,
+    rgba(70, 172, 244, 0.3) 58%,
+    rgba(56, 160, 240, 0.2) 70%,
+    rgba(56, 170, 243, 0.11) 80%,
+    rgba(56, 189, 248, 0.05) 90%,
+    transparent 100%
+  );
+}
+
+/* 青紫折射光源：放在玻璃面板背后，让 backdrop-filter 有东西可以折射。
+   没有它，玻璃面板在纯色背景上只会显得“平”。 */
+.liquid-bloom-accent {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -1;
+  width: min(46rem, 140vw);
+  height: min(26rem, 92vw);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-image:
+    radial-gradient(70% 70% at 30% 40%, rgba(56, 189, 248, 0.22), transparent 78%),
+    radial-gradient(68% 68% at 74% 62%, rgba(139, 92, 246, 0.2), transparent 80%);
+}
+
+/* --------------------------------------------------------------------------
+   3. 输入 / 按钮 / 提示
+   -------------------------------------------------------------------------- */
+
+.liquid-input {
+  width: 100%;
+  border-radius: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background-color: rgba(6, 11, 26, 0.55);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015));
+  color: var(--ailines-text);
+  padding: 0.75rem 1rem;
+  transition: border-color 180ms ease, box-shadow 220ms ease, background-color 180ms ease;
+}
+
+.liquid-input::placeholder {
+  color: rgba(168, 188, 216, 0.62);
+}
+
+.liquid-input:hover:not(:focus) {
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.liquid-input:focus,
+.liquid-input:focus-visible {
+  outline: none;
+  border-color: rgba(56, 189, 248, 0.55);
+  background-color: rgba(8, 15, 34, 0.72);
+  box-shadow:
+    0 0 0 4px rgba(56, 189, 248, 0.14),
+    0 0 30px -8px var(--ailines-glow);
+}
+
+/* 包裹式输入区域（GoalForm 的 textarea 外壳）：焦点由 :focus-within 驱动 */
+.liquid-field {
+  border-radius: 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: rgba(6, 11, 26, 0.42);
+  transition: border-color 220ms ease, box-shadow 260ms ease, background-color 220ms ease;
+}
+
+.liquid-field:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.liquid-field:focus-within {
+  border-color: rgba(56, 189, 248, 0.5);
+  background-color: rgba(8, 15, 34, 0.62);
+  box-shadow:
+    0 0 0 1px rgba(56, 189, 248, 0.22),
+    0 0 34px -10px var(--ailines-glow);
+}
+
+/* 主按钮（display 交给调用方的 Tailwind 工具类，避免压过 md:hidden 等响应式） */
+.liquid-button {
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background-image: linear-gradient(180deg, rgba(56, 189, 248, 0.95), rgba(37, 99, 235, 0.95));
+  color: #fff;
+  font-weight: 600;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 18px 40px -22px rgba(56, 189, 248, 0.95);
+  transition: filter 200ms ease, box-shadow 200ms ease, transform 160ms ease;
+}
+
+.liquid-button:hover:not(:disabled) {
+  filter: brightness(1.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 22px 46px -20px rgba(56, 189, 248, 1);
+}
+
+.liquid-button:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.liquid-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* 次级按钮 */
+.liquid-button-ghost {
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background-color: rgba(255, 255, 255, 0.05);
+  color: var(--ailines-text);
+  font-weight: 600;
+  transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease;
+}
+
+.liquid-button-ghost:hover {
+  border-color: var(--ail-hdr-hover-border);
+  background-color: rgba(255, 255, 255, 0.09);
+}
+
+/* 柔和红色 Glass Alert */
+.liquid-alert-danger {
+  border-radius: 1rem;
+  border: 1px solid rgba(248, 113, 113, 0.3);
+  background-color: rgba(127, 29, 29, 0.26);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0));
+  color: #fecaca;
+  padding: 0.75rem 1rem;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+/* 柔和琥珀 Glass Alert（GoalForm 的输入提示 / Pro 引导） */
+.liquid-alert-warn {
+  border-radius: 1rem;
+  border: 1px solid rgba(251, 191, 36, 0.26);
+  background-color: rgba(120, 71, 15, 0.24);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0));
+  color: #fde68a;
+  padding: 0.75rem 1rem;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+/* --------------------------------------------------------------------------
+   4. Floating Liquid Header
+   -------------------------------------------------------------------------- */
+
+.ail-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  width: 100%;
+  max-width: 100%;
+  padding: 0.5rem 0.75rem 0;
+}
+
+.ail-header-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  max-width: 80rem;
+  min-height: 3.25rem;
+  margin-inline: auto;
+  padding: 0.375rem 0.5rem;
+  border-radius: 1.25rem;
+  border: 1px solid var(--ail-hdr-border);
+  background-color: var(--ail-hdr-bg);
+  background-image: var(--ail-hdr-sheen);
+  -webkit-backdrop-filter: blur(var(--ail-hdr-blur)) saturate(160%);
+  backdrop-filter: blur(var(--ail-hdr-blur)) saturate(160%);
+  box-shadow: var(--ail-hdr-shadow);
+  transition: background-color 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+}
+
+/* 头部顶边的细高光：让悬浮玻璃有“折射边缘” */
+.ail-header-inner::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--ailines-glass-highlight), transparent);
+}
+
+.ail-header-link {
+  align-items: center;
+  border-radius: 0.625rem;
+  padding: 0.5rem 0.625rem;
+  color: var(--ail-hdr-link);
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.ail-header-link:hover {
+  background-color: var(--ail-hdr-link-hover-bg);
+  color: var(--ail-hdr-link-hover-text);
+}
+
+.ail-header-link:focus-visible {
+  outline: 2px solid var(--ail-hdr-ring);
+  outline-offset: 2px;
+}
+
+/* 移动端菜单里的整行链接 */
+.ail-header-link-block {
+  width: 100%;
+  justify-content: flex-start;
+}
+
+.ail-header-ghost {
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2.25rem;
+  border-radius: 999px;
+  border: 1px solid var(--ail-hdr-border);
+  background-color: var(--ail-hdr-ghost-bg);
+  padding: 0.375rem 0.625rem;
+  color: var(--ail-hdr-link);
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+}
+
+.ail-header-ghost:hover {
+  border-color: var(--ail-hdr-hover-border);
+  color: var(--ail-hdr-link-hover-text);
+}
+
+.ail-header-ghost:focus-visible {
+  outline: 2px solid var(--ail-hdr-ring);
+  outline-offset: 2px;
+}
+
+.ail-header-cta {
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background-image: var(--ail-hdr-cta-image);
+  padding: 0.4375rem 0.75rem;
+  color: #fff;
+  font-weight: 600;
+  box-shadow: var(--ail-hdr-cta-shadow);
+  transition: filter 180ms ease, box-shadow 180ms ease;
+}
+
+.ail-header-cta:hover {
+  filter: brightness(1.07);
+}
+
+.ail-header-cta:focus-visible {
+  outline: 2px solid var(--ail-hdr-ring);
+  outline-offset: 2px;
+}
+
+.ail-header-chip {
+  align-items: center;
+  max-width: 8rem;
+  border-radius: 999px;
+  background-color: var(--ail-hdr-chip-bg);
+  padding: 0.375rem 0.625rem;
+  color: var(--ail-hdr-chip-text);
+  font-weight: 600;
+}
+
+.ail-header-tier {
+  align-items: center;
+  border-radius: 999px;
+  background-color: var(--ail-hdr-tier-bg);
+  padding: 0.25rem 0.625rem;
+  color: var(--ail-hdr-tier-text);
+  font-weight: 700;
+}
+
+.ail-header-icon-button {
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid var(--ail-hdr-border);
+  background-color: var(--ail-hdr-ghost-bg);
+  color: var(--ail-hdr-link);
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+}
+
+.ail-header-icon-button:hover {
+  border-color: var(--ail-hdr-hover-border);
+  color: var(--ail-hdr-link-hover-text);
+}
+
+.ail-header-icon-button:focus-visible {
+  outline: 2px solid var(--ail-hdr-ring);
+  outline-offset: 2px;
+}
+
+/* 悬浮面板：移动端菜单 / 历史课堂下拉 */
+.ail-header-panel {
+  border-radius: 1.25rem;
+  border: 1px solid var(--ail-hdr-panel-border);
+  background-color: var(--ail-hdr-panel-bg);
+  background-image: var(--ail-hdr-sheen);
+  color: var(--ail-hdr-text);
+  -webkit-backdrop-filter: blur(26px) saturate(160%);
+  backdrop-filter: blur(26px) saturate(160%);
+  box-shadow: 0 30px 70px -34px rgba(2, 6, 23, 0.7);
+}
+
+.ail-header-panel-soft {
+  border-radius: 1rem;
+  border: 1px solid var(--ail-hdr-panel-border);
+  background-color: var(--ail-hdr-panel-soft);
+}
+
+.ail-header-muted {
+  color: var(--ail-hdr-link);
+}
+
+/* --------------------------------------------------------------------------
+   5. 降级 / 性能 / 无动画
+   -------------------------------------------------------------------------- */
+
+/* backdrop-filter 不可用（旧 Android WebView / Electron）：用足够不透明的底色兜底 */
+@supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) {
+  .ail-header-inner {
+    background-color: rgba(255, 255, 255, 0.97);
+  }
+
+  .liquid-page .ail-header-inner {
+    background-color: rgba(9, 16, 36, 0.95);
+  }
+
+  .ail-header-panel {
+    background-color: rgba(255, 255, 255, 0.98);
+  }
+
+  .liquid-page .ail-header-panel {
+    background-color: rgba(9, 16, 36, 0.97);
+  }
+
+  .liquid-surface {
+    background-color: rgba(10, 18, 40, 0.9);
+  }
+
+  .liquid-surface-soft {
+    background-color: rgba(10, 18, 40, 0.78);
+  }
+
+  .liquid-surface-strong {
+    background-color: rgba(8, 14, 32, 0.95);
+  }
+
+  .liquid-alert-danger {
+    background-color: rgba(127, 29, 29, 0.55);
+  }
+
+  .liquid-alert-warn {
+    background-color: rgba(120, 71, 15, 0.5);
+  }
+}
+
+/* 移动端：降低玻璃模糊半径，减少同时模糊的大面积 */
+@media (max-width: 640px) {
+  :root {
+    --ailines-blur: 14px;
+    --ailines-blur-strong: 18px;
+    --ail-hdr-blur: 14px;
+  }
+
+  .liquid-page::after {
+    inset: -6%;
+  }
+
+  /* 移动端：屏幕窄，把衬托光的相对尺寸也收一档（避免铺满整个屏宽）。
+     强度只做很小的下调 —— 实测再压暗就会把字标对比度压到 3:1 以下，
+     那正是本轮要修的问题，所以这里以“收面积”代替“压亮度”。 */
+  .liquid-hero-halo {
+    width: 182%;
+    height: 150%;
+    opacity: 0.95;
+  }
+}
+
+@media (min-width: 768px) {
+  .ail-header {
+    padding: 0.75rem 1.5rem 0;
+  }
+
+  .ail-header-inner {
+    min-height: 3.75rem;
+    border-radius: 1.5rem;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .liquid-field {
+    border-radius: 1.5rem;
+  }
+
+  .ail-header-chip {
+    max-width: 11rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liquid-page::after {
+    animation: none !important;
+  }
+
+  .liquid-surface,
+  .liquid-surface-soft,
+  .liquid-surface-strong,
+  .liquid-input,
+  .liquid-field,
+  .liquid-button,
+  .liquid-button-ghost,
+  .ail-header-inner,
+  .ail-header-link,
+  .ail-header-ghost,
+  .ail-header-cta,
+  .ail-header-icon-button {
+    transition-duration: 1ms !important;
+  }
+
+  .liquid-button:active:not(:disabled) {
+    transform: none !important;
+  }
+}
+
+/* ==========================================================================
+   AILINES Liquid UI — 全站组件层（Stage 1）
+   --------------------------------------------------------------------------
+   层级约定（不要所有卡片都用 Level 4）：
+     Level 2  soft   -> liquid-surface-soft      次级信息 / tag / 进度条项
+     Level 3  glass  -> liquid-surface           主功能卡 / 课程卡 / 表单 / 工具栏
+     Level 4  strong -> liquid-surface-strong    当前主操作 / AI Tutor / Modal / 核心 CTA
+   高可读面板（长文正文）用 liquid-panel：不透明，保证正文对比度。
+   ========================================================================== */
+
+:root {
+  /* --- 语义色 --- */
+  --ailines-success: #34d399;
+  --ailines-warning: #fbbf24;
+  --ailines-danger: #f87171;
+  --ailines-success-soft: rgba(52, 211, 153, 0.14);
+  --ailines-warning-soft: rgba(251, 191, 36, 0.14);
+  --ailines-danger-soft: rgba(248, 113, 113, 0.14);
+
+  /* --- 圆角系统 --- */
+  --ailines-radius-sm: 0.625rem;  /* 10 */
+  --ailines-radius-md: 0.875rem;  /* 14 */
+  --ailines-radius-lg: 1.25rem;   /* 20 */
+  --ailines-radius-xl: 1.75rem;   /* 28 */
+  --ailines-radius-pill: 9999px;
+
+  /* --- 阴影三档 --- */
+  --ailines-shadow-soft: 0 6px 20px -12px rgba(2, 6, 23, 0.6);
+  --ailines-shadow-glass: 0 20px 50px -28px rgba(2, 6, 23, 0.85);
+  --ailines-shadow-elevated: 0 34px 90px -40px rgba(2, 6, 23, 0.95);
+
+  /* --- 统一 focus --- */
+  --ailines-focus: rgba(56, 189, 248, 0.55);
+}
+
+/* --------------------------------------------------------------------------
+   6.1 高可读面板（长文正文区）—— 不做高 blur、不做低对比
+   -------------------------------------------------------------------------- */
+
+.liquid-panel {
+  border-radius: var(--ailines-radius-lg);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: rgba(10, 17, 37, 0.88);
+  box-shadow: var(--ailines-shadow-soft);
+}
+
+.liquid-panel-raised {
+  border-radius: var(--ailines-radius-xl);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background-color: rgba(11, 19, 41, 0.94);
+  box-shadow: var(--ailines-shadow-glass);
+}
+
+/* 工具栏 / 页头条 */
+.liquid-toolbar {
+  border-radius: var(--ailines-radius-lg);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background-color: rgba(12, 20, 42, 0.6);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+}
+
+/* --------------------------------------------------------------------------
+   6.2 表单控件
+   -------------------------------------------------------------------------- */
+
+.liquid-textarea {
+  width: 100%;
+  border-radius: var(--ailines-radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background-color: rgba(6, 11, 26, 0.55);
+  color: var(--ailines-text);
+  padding: 0.75rem 1rem;
+  line-height: 1.7;
+  resize: vertical;
+  transition: border-color 180ms ease, box-shadow 220ms ease, background-color 180ms ease;
+}
+
+.liquid-textarea::placeholder {
+  color: rgba(168, 188, 216, 0.62);
+}
+
+.liquid-textarea:focus,
+.liquid-textarea:focus-visible {
+  outline: none;
+  border-color: var(--ailines-focus);
+  background-color: rgba(8, 15, 34, 0.72);
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.14);
+}
+
+/* 原生 select：去掉默认外观，改为 Liquid */
+.liquid-select {
+  width: 100%;
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: var(--ailines-radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background-color: rgba(6, 11, 26, 0.72);
+  color: var(--ailines-text);
+  padding: 0.625rem 2.25rem 0.625rem 0.875rem;
+  background-image: linear-gradient(45deg, transparent 50%, rgba(168, 188, 216, 0.9) 50%),
+    linear-gradient(135deg, rgba(168, 188, 216, 0.9) 50%, transparent 50%);
+  background-position: calc(100% - 1.15rem) 50%, calc(100% - 0.8rem) 50%;
+  background-size: 0.35rem 0.35rem, 0.35rem 0.35rem;
+  background-repeat: no-repeat;
+  transition: border-color 180ms ease, box-shadow 220ms ease;
+}
+
+.liquid-select:focus,
+.liquid-select:focus-visible {
+  outline: none;
+  border-color: var(--ailines-focus);
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.14);
+}
+
+/* select 展开后的 option 由系统渲染，强制深色底浅色字 */
+.liquid-select option {
+  background-color: #0b1329;
+  color: var(--ailines-text);
+}
+
+/* checkbox / radio：保留原生语义，只统一强调色 */
+.liquid-check {
+  accent-color: #38bdf8;
+  width: 1.05rem;
+  height: 1.05rem;
+  cursor: pointer;
+}
+
+.liquid-check:focus-visible {
+  outline: 2px solid var(--ailines-focus);
+  outline-offset: 2px;
+}
+
+/* 让原生 file input 也统一 */
+.liquid-file::file-selector-button {
+  margin-right: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--ailines-radius-sm);
+  background-color: rgba(255, 255, 255, 0.06);
+  color: var(--ailines-text);
+  padding: 0.5rem 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* --------------------------------------------------------------------------
+   6.3 按钮系统
+   -------------------------------------------------------------------------- */
+
+.liquid-button-secondary {
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: var(--ailines-radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background-color: rgba(255, 255, 255, 0.07);
+  color: var(--ailines-text);
+  font-weight: 600;
+  transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease;
+}
+
+.liquid-button-secondary:hover:not(:disabled) {
+  border-color: var(--ailines-focus);
+  background-color: rgba(255, 255, 255, 0.11);
+}
+
+.liquid-button-danger {
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: var(--ailines-radius-md);
+  border: 1px solid rgba(248, 113, 113, 0.4);
+  background-color: var(--ailines-danger-soft);
+  color: #fecaca;
+  font-weight: 600;
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.liquid-button-danger:hover:not(:disabled) {
+  border-color: rgba(248, 113, 113, 0.7);
+  background-color: rgba(248, 113, 113, 0.24);
+}
+
+.liquid-icon-button {
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--ailines-radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background-color: rgba(255, 255, 255, 0.05);
+  color: var(--ailines-muted);
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+}
+
+.liquid-icon-button:hover:not(:disabled) {
+  border-color: var(--ailines-focus);
+  background-color: rgba(255, 255, 255, 0.1);
+  color: var(--ailines-text);
+}
+
+/* 统一 disabled */
+.liquid-button:disabled,
+.liquid-button-secondary:disabled,
+.liquid-button-ghost:disabled,
+.liquid-button-danger:disabled,
+.liquid-icon-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* --------------------------------------------------------------------------
+   6.4 Chip / Badge
+   -------------------------------------------------------------------------- */
+
+.liquid-chip {
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: var(--ailines-radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background-color: rgba(255, 255, 255, 0.05);
+  color: var(--ailines-muted);
+  padding: 0.3rem 0.7rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+}
+
+.liquid-chip:hover {
+  border-color: var(--ailines-focus);
+  color: var(--ailines-text);
+}
+
+.liquid-chip-active {
+  border-color: rgba(56, 189, 248, 0.5);
+  background-color: rgba(56, 189, 248, 0.14);
+  color: #cdeeff;
+}
+
+.liquid-badge {
+  align-items: center;
+  gap: 0.3rem;
+  border-radius: var(--ailines-radius-pill);
+  padding: 0.2rem 0.6rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  border: 1px solid transparent;
+}
+
+.liquid-badge-info {
+  background-color: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.3);
+  color: #bfe6ff;
+}
+
+.liquid-badge-success {
+  background-color: var(--ailines-success-soft);
+  border-color: rgba(52, 211, 153, 0.3);
+  color: #a7f3d0;
+}
+
+.liquid-badge-warning {
+  background-color: var(--ailines-warning-soft);
+  border-color: rgba(251, 191, 36, 0.3);
+  color: #fde68a;
+}
+
+.liquid-badge-danger {
+  background-color: var(--ailines-danger-soft);
+  border-color: rgba(248, 113, 113, 0.3);
+  color: #fecaca;
+}
+
+.liquid-badge-neutral {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: var(--ailines-muted);
+}
+
+.liquid-badge-pro {
+  background-image: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(139, 92, 246, 0.22));
+  border-color: rgba(139, 92, 246, 0.45);
+  color: #ddd6fe;
+}
+
+/* --------------------------------------------------------------------------
+   6.5 Alert
+   -------------------------------------------------------------------------- */
+
+.liquid-alert {
+  border-radius: var(--ailines-radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background-color: rgba(255, 255, 255, 0.05);
+  color: var(--ailines-text);
+  padding: 0.75rem 1rem;
+}
+
+.liquid-alert-success {
+  border-radius: var(--ailines-radius-md);
+  border: 1px solid rgba(52, 211, 153, 0.3);
+  background-color: var(--ailines-success-soft);
+  color: #a7f3d0;
+  padding: 0.75rem 1rem;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+/* --------------------------------------------------------------------------
+   6.6 进度条
+   -------------------------------------------------------------------------- */
+
+.liquid-progress {
+  position: relative;
+  width: 100%;
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: var(--ailines-radius-pill);
+  background-color: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.liquid-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background-image: linear-gradient(90deg, #22d3ee, #3b82f6);
+  box-shadow: 0 0 12px -2px rgba(56, 189, 248, 0.5);
+  transition: width 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.liquid-progress-fill-success {
+  background-image: linear-gradient(90deg, #34d399, #22d3ee);
+}
+
+/* --------------------------------------------------------------------------
+   6.7 Empty State
+   -------------------------------------------------------------------------- */
+
+.liquid-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: var(--ailines-radius-lg);
+  border: 1px dashed rgba(255, 255, 255, 0.16);
+  background-color: rgba(255, 255, 255, 0.03);
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+   6.8 Skeleton（很轻的 shimmer，支持 reduced-motion）
+   -------------------------------------------------------------------------- */
+
+@keyframes liquid-skeleton {
+  0% {
+    background-position: 140% 0;
+  }
+
+  100% {
+    background-position: -140% 0;
+  }
+}
+
+.liquid-skeleton {
+  border-radius: var(--ailines-radius-sm);
+  background-color: rgba(255, 255, 255, 0.06);
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.09) 45%,
+    rgba(56, 189, 248, 0.1) 55%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  background-size: 220% 100%;
+  animation: liquid-skeleton 1.9s ease-in-out infinite;
+}
+
+/* 品牌加载态：AILINES 点 + 青蓝脉冲 */
+@keyframes liquid-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.9);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+.liquid-pulse-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background-color: var(--ailines-cyan);
+  box-shadow: 0 0 12px 2px rgba(34, 211, 238, 0.5);
+  animation: liquid-pulse 1.5s ease-in-out infinite;
+}
+
+/* --------------------------------------------------------------------------
+   6.9 Modal / Sheet
+   -------------------------------------------------------------------------- */
+
+.liquid-modal-backdrop {
+  background-color: rgba(3, 7, 18, 0.68);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.liquid-modal {
+  border-radius: var(--ailines-radius-xl);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background-color: rgba(9, 16, 36, 0.96);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+  color: var(--ailines-text);
+  box-shadow: var(--ailines-shadow-elevated);
+}
+
+/* --------------------------------------------------------------------------
+   6.10 表格（Admin）—— 外层玻璃，单元格不做玻璃
+   -------------------------------------------------------------------------- */
+
+.liquid-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.875rem;
+  color: var(--ailines-text);
+}
+
+.liquid-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  background-color: rgba(11, 19, 41, 0.97);
+  padding: 0.75rem 1rem;
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ailines-muted);
+  white-space: nowrap;
+}
+
+.liquid-table tbody td {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 0.75rem 1rem;
+  vertical-align: middle;
+}
+
+.liquid-table tbody tr:hover td {
+  background-color: rgba(255, 255, 255, 0.045);
+}
+
+.liquid-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* --------------------------------------------------------------------------
+   6.11 长文正文（Learn / 讲解）—— 可读性优先
+   -------------------------------------------------------------------------- */
+
+.liquid-prose {
+  color: var(--ailines-text);
+  font-size: 1rem;
+  line-height: 1.85;
+  overflow-wrap: break-word;
+}
+
+.liquid-prose :where(h1, h2, h3, h4) {
+  margin: 1.5em 0 0.6em;
+  color: #ffffff;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.liquid-prose h1 {
+  font-size: 1.6rem;
+}
+
+.liquid-prose h2 {
+  font-size: 1.3rem;
+}
+
+.liquid-prose h3 {
+  font-size: 1.1rem;
+}
+
+.liquid-prose h4 {
+  font-size: 1rem;
+}
+
+.liquid-prose :where(h1, h2, h3, h4):first-child {
+  margin-top: 0;
+}
+
+.liquid-prose :where(p, ul, ol, blockquote, pre, table) {
+  margin: 0.85em 0;
+}
+
+.liquid-prose :where(ul, ol) {
+  padding-left: 1.35em;
+}
+
+.liquid-prose ul {
+  list-style: disc;
+}
+
+.liquid-prose ol {
+  list-style: decimal;
+}
+
+.liquid-prose li {
+  margin: 0.3em 0;
+}
+
+.liquid-prose li::marker {
+  color: var(--ailines-cyan);
+}
+
+.liquid-prose strong {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.liquid-prose em {
+  color: #dbeafe;
+}
+
+.liquid-prose a {
+  color: var(--ailines-cyan);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.liquid-prose hr {
+  margin: 1.5em 0;
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* 行内代码：深底浅字，绝不白底白字 */
+.liquid-prose code {
+  border-radius: 0.375rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: rgba(255, 255, 255, 0.07);
+  padding: 0.1em 0.4em;
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9em;
+  color: #bfe6ff;
+}
+
+/* 代码块 */
+.liquid-prose pre {
+  overflow-x: auto;
+  border-radius: var(--ailines-radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: rgba(4, 8, 20, 0.92);
+  padding: 1rem 1.1rem;
+  line-height: 1.7;
+}
+
+.liquid-prose pre code {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: #dbeafe;
+  font-size: 0.85rem;
+}
+
+.liquid-prose blockquote {
+  border-left: 3px solid rgba(56, 189, 248, 0.55);
+  border-radius: 0 0.5rem 0.5rem 0;
+  background-color: rgba(56, 189, 248, 0.07);
+  padding: 0.6rem 1rem;
+  color: #dbeafe;
+}
+
+.liquid-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.liquid-prose :where(th, td) {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+
+.liquid-prose th {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.liquid-prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--ailines-radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* --------------------------------------------------------------------------
+   6.12 全局细节：focus ring / selection / scrollbar
+   -------------------------------------------------------------------------- */
+
+.liquid-page :where(a, button, [role='button'], input, textarea, select, summary):focus-visible {
+  outline: 2px solid var(--ailines-focus);
+  outline-offset: 2px;
+  border-radius: 0.375rem;
+}
+
+.liquid-page ::selection {
+  background: rgba(56, 189, 248, 0.32);
+  color: #ffffff;
+}
+
+/* 轻微品牌化滚动条，但不隐藏它 */
+.liquid-page {
+  scrollbar-color: rgba(148, 178, 214, 0.35) transparent;
+}
+
+.liquid-page ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.liquid-page ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.liquid-page ::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 9999px;
+  background-clip: content-box;
+  background-color: rgba(148, 178, 214, 0.32);
+}
+
+.liquid-page ::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(148, 178, 214, 0.5);
+}
+
+/* --------------------------------------------------------------------------
+   6.14 Admin：背景更深、更稳定，Glass 更弱，强调信息密度与专业性
+   -------------------------------------------------------------------------- */
+
+.liquid-page-admin::before {
+  background:
+    radial-gradient(48rem 34rem at 6% -12%, rgba(37, 99, 235, 0.24), transparent 62%),
+    radial-gradient(40rem 30rem at 96% -4%, rgba(34, 211, 238, 0.12), transparent 64%),
+    radial-gradient(50rem 36rem at 52% 118%, rgba(124, 58, 237, 0.16), transparent 66%),
+    linear-gradient(180deg, #050912 0%, #04070f 52%, #03060c 100%);
+}
+
+/* 后台不做背景漂移，保持稳定 */
+.liquid-page-admin::after {
+  opacity: 0.45;
+  animation: none;
+}
+
+/* --------------------------------------------------------------------------
+   6.15 新增组件的 reduced-motion / 移动端降级
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .liquid-skeleton,
+  .liquid-pulse-dot {
+    animation: none !important;
+  }
+
+  .liquid-progress-fill,
+  .liquid-chip,
+  .liquid-button-secondary,
+  .liquid-button-danger,
+  .liquid-icon-button,
+  .liquid-textarea,
+  .liquid-select {
+    transition-duration: 1ms !important;
+  }
+}
+
+/* backdrop-filter 不可用时的兜底（全站组件层） */
+@supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) {
+  .liquid-toolbar {
+    background-color: rgba(12, 20, 42, 0.94);
+  }
+
+  .liquid-modal {
+    background-color: rgba(9, 16, 36, 0.99);
+  }
+
+  .liquid-alert-success {
+    background-color: rgba(6, 60, 44, 0.6);
+  }
+}
+
+@media (max-width: 640px) {
+  .liquid-panel,
+  .liquid-panel-raised {
+    border-radius: var(--ailines-radius-md);
+  }
+
+  .liquid-prose {
+    font-size: 0.95rem;
+    line-height: 1.8;
   }
 }

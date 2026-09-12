@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { BookOpen, MessageCircle, PlayCircle, Trash2 } from 'lucide-react';
 import { getSavedRoutes, removeSavedRoute, SavedRoute } from '@/lib/savedRoutesStorage';
+import { LiquidEmptyState } from '@/components/ui/liquid-empty-state';
 
 function formatDate(value: string) {
   try {
@@ -36,40 +37,40 @@ export function RoutesClient() {
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
-      <section className="rounded-3xl border border-sky-100 bg-white p-6 shadow-sm shadow-sky-900/5 sm:p-8">
-        <p className="text-sm font-semibold text-sky-700">本地保存</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl lg:text-5xl">我的路线</h1>
-        <p className="mt-4 max-w-3xl text-base leading-8 text-slate-600 sm:text-lg">
+      <section className="liquid-surface p-6 sm:p-8">
+        <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[var(--ailines-cyan)]">本地保存</p>
+        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[var(--ailines-text)] sm:text-4xl lg:text-5xl">我的路线</h1>
+        <p className="mt-4 max-w-3xl text-base leading-8 text-[var(--ailines-muted)] sm:text-lg">
           这里展示你保存过的学习路线。当前为本地演示数据，登录后可跨设备同步。
         </p>
       </section>
 
       {routes.length === 0 ? (
-        <section className="rounded-3xl border border-dashed border-sky-200 bg-sky-50/60 p-8 text-center">
-          <p className="text-xl font-semibold text-slate-950">还没有保存路线</p>
-          <p className="mt-2 text-sm leading-6 text-slate-600">回到首页输入学习目标，生成并保存你的第一条路线。</p>
-          <Link
-            href="/"
-            className="mt-6 inline-flex items-center justify-center rounded-xl bg-sky-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-sky-800 focus:outline-none focus:ring-4 focus:ring-sky-200"
-          >
-            去生成路线
-          </Link>
-        </section>
+        <LiquidEmptyState
+          icon={<BookOpen className="h-5 w-5" />}
+          title="还没有保存路线"
+          description="回到首页输入学习目标，生成并保存你的第一条路线。"
+          action={
+            <Link href="/" className="liquid-button inline-flex min-h-11 items-center justify-center px-5 text-sm">
+              去生成路线
+            </Link>
+          }
+        />
       ) : (
         <section className="grid gap-4 lg:grid-cols-2">
           {routes.map((route) => (
-            <article key={route.id} className="rounded-3xl border border-sky-100 bg-white p-6 shadow-sm shadow-sky-900/5">
+            <article key={route.id} className="liquid-surface p-5 sm:p-6">
               <div className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="text-sm font-semibold text-sky-700">{route.goal}</p>
-                  <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-950">{route.title}</h2>
-                  <p className="mt-3 text-sm leading-6 text-slate-500">学习目标：{route.goal}</p>
-                  <p className="text-sm leading-6 text-slate-500">更新时间：{formatDate(route.updatedAt)}</p>
+                <div className="min-w-0">
+                  <p className="break-words text-xs font-semibold uppercase tracking-[0.2em] text-[var(--ailines-cyan)]">{route.goal}</p>
+                  <h2 className="mt-3 break-words text-xl font-semibold tracking-tight text-[var(--ailines-text)] sm:text-2xl">{route.title}</h2>
+                  <p className="mt-3 break-words text-sm leading-6 text-[var(--ailines-muted)]">学习目标：{route.goal}</p>
+                  <p className="break-words text-sm leading-6 text-[var(--ailines-muted)]">更新时间：{formatDate(route.updatedAt)}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => removeRoute(route.id)}
-                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-500 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-4 focus:ring-red-100"
+                  className="liquid-button-danger inline-flex h-10 w-10 shrink-0"
                   aria-label="删除路线"
                 >
                   <Trash2 className="h-4 w-4" />
@@ -79,21 +80,21 @@ export function RoutesClient() {
               <div className="mt-6 grid gap-3 sm:grid-cols-3">
                 <Link
                   href={route.planUrl}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm font-semibold text-sky-800 transition hover:bg-sky-100 focus:outline-none focus:ring-4 focus:ring-sky-100"
+                  className="liquid-button-secondary inline-flex min-h-11 items-center justify-center gap-2 px-4 text-sm"
                 >
                   <BookOpen className="h-4 w-4" />
                   查看方案
                 </Link>
                 <Link
                   href={route.progressUrl}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-sky-700 px-4 py-3 text-sm font-semibold text-white transition hover:bg-sky-800 focus:outline-none focus:ring-4 focus:ring-sky-200"
+                  className="liquid-button inline-flex min-h-11 items-center justify-center gap-2 px-4 text-sm"
                 >
                   <PlayCircle className="h-4 w-4" />
                   继续学习
                 </Link>
                 <Link
                   href={route.askUrl}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-sky-200 hover:bg-sky-50 hover:text-sky-800 focus:outline-none focus:ring-4 focus:ring-sky-100"
+                  className="liquid-button-ghost inline-flex min-h-11 items-center justify-center gap-2 px-4 text-sm"
                 >
                   <MessageCircle className="h-4 w-4" />
                   问 AILINES AI

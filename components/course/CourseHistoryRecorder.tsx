@@ -91,9 +91,7 @@ export function CourseHistoryRecorder({ goal, mode, title, summary, source = 'ai
 
   return (
     <div className="mx-auto mt-4 w-full max-w-6xl px-4 sm:px-6 lg:px-8" role="status" aria-live="polite">
-      <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-        {saveError}
-      </div>
+      <div className="liquid-alert-warn text-sm">{saveError}</div>
     </div>
   );
 }

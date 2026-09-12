@@ -203,21 +203,21 @@ export function InteractivePhaseTasks({ tasks, goal, mode = 'deep', courseId, ph
   }
 
   return (
-    <section className="min-w-0 rounded-3xl border border-sky-100 bg-white p-6 shadow-sm shadow-sky-900/5 sm:p-8">
+    <section className="liquid-surface min-w-0 p-5 sm:p-6">
       <div className="mb-6">
-        <p className="text-sm font-semibold text-sky-700">学习安排</p>
-        <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-950">按任务推进，形成稳定产出</h2>
+        <p className="text-sm font-semibold text-[var(--ailines-muted)]">学习安排</p>
+        <h2 className="mt-2 text-2xl font-semibold tracking-tight text-[var(--ailines-text)]">按任务推进，形成稳定产出</h2>
       </div>
 
-      <div className="mb-5 rounded-2xl border border-sky-100 bg-sky-50/70 p-4">
+      <div className="liquid-surface-soft mb-5 p-4">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <p className="break-words text-sm font-semibold text-sky-900">
+          <p className="break-words text-sm font-semibold text-[var(--ailines-text)]">
             阶段任务进度：{completedCount}/{totalCount} 已完成 · {progressPercent}%
           </p>
-          <p className="text-xs font-medium text-sky-700">{syncLabel}</p>
+          <p className="text-xs font-medium text-[var(--ailines-muted)]">{syncLabel}</p>
         </div>
-        <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-white">
-          <div className="h-full rounded-full bg-sky-700 transition-all duration-300" style={{ width: `${progressPercent}%` }} />
+        <div className="liquid-progress mt-3">
+          <div className={`liquid-progress-fill${totalCount > 0 && completedCount >= totalCount ? ' liquid-progress-fill-success' : ''}`} style={{ width: `${progressPercent}%` }} />
         </div>
       </div>
 
@@ -231,44 +231,42 @@ export function InteractivePhaseTasks({ tasks, goal, mode = 'deep', courseId, ph
           return (
             <article
               key={`${task.title}-${index}`}
-              className={`min-w-0 cursor-pointer rounded-2xl border p-5 transition hover:-translate-y-0.5 hover:shadow-sm ${
-                isCompleted
-                  ? 'border-emerald-200 bg-emerald-50/70'
-                  : isInProgress
-                    ? 'border-sky-200 bg-sky-50/70'
-                    : 'border-slate-200 bg-slate-50'
-              }`}
+              className="interactive-card liquid-surface-soft min-w-0 cursor-pointer p-5"
               onClick={() => toggleExpanded(index)}
             >
               <div className="flex min-w-0 items-start gap-4">
                 <div
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white ${
-                    isCompleted ? 'bg-emerald-600' : isInProgress ? 'bg-sky-700' : 'bg-sky-700'
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border text-sm font-semibold ${
+                    isCompleted
+                      ? 'border-emerald-400/35 bg-emerald-400/15 text-emerald-200'
+                      : isInProgress
+                        ? 'border-sky-400/40 bg-sky-400/15 text-sky-100'
+                        : 'border-white/12 bg-white/5 text-[var(--ailines-muted)]'
                   }`}
                 >
                   {isCompleted ? <CheckCircle2 className="h-5 w-5" /> : index + 1}
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                    <h3 className="break-words text-lg font-semibold text-slate-950">{task.title}</h3>
+                    <h3 className="break-words text-lg font-semibold text-[var(--ailines-text)]">{task.title}</h3>
                     <span
-                      className={`w-fit shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${
+                      className={`liquid-badge inline-flex w-fit shrink-0 ${
                         isCompleted
-                          ? 'bg-emerald-100 text-emerald-700'
+                          ? 'liquid-badge-success'
                           : isInProgress
-                            ? 'bg-sky-100 text-sky-800'
-                            : 'bg-white text-slate-600'
+                            ? 'liquid-badge-info'
+                            : 'liquid-badge-neutral'
                       }`}
                     >
                       {statusLabels[status]}
                     </span>
                   </div>
-                  <p className="mt-2 inline-flex min-w-0 items-center gap-1.5 rounded-full bg-white px-3 py-1 text-sm font-medium text-slate-600">
-                    <Clock3 className="h-3.5 w-3.5 text-sky-700" />
+                  <p className="liquid-chip mt-2 inline-flex min-w-0 items-center gap-1.5">
+                    <Clock3 className="h-3.5 w-3.5 text-[var(--ailines-cyan)]" />
                     {task.duration}
                   </p>
-                  <p className="mt-4 break-words text-sm leading-6 text-slate-600">{task.description}</p>
-                  <p className="mt-3 break-words rounded-xl bg-white p-3 text-sm font-medium leading-6 text-slate-700">产出物：{task.output}</p>
+                  <p className="mt-4 break-words text-sm leading-6 text-[var(--ailines-text)]">{task.description}</p>
+                  <p className="liquid-surface-soft mt-3 break-words p-3 text-sm font-medium leading-6 text-[var(--ailines-text)]">产出物：{task.output}</p>
 
                   <div className="mobile-button-stack mt-4 flex flex-wrap gap-2" onClick={(event) => event.stopPropagation()}>
                     {statusOptions.map((option) => (
@@ -276,14 +274,14 @@ export function InteractivePhaseTasks({ tasks, goal, mode = 'deep', courseId, ph
                         key={option}
                         type="button"
                         onClick={() => updateStatus(index, option)}
-                        className={`min-h-10 rounded-full border px-3 py-1.5 text-xs font-semibold transition focus:outline-none focus:ring-4 focus:ring-sky-100 ${
+                        className={`inline-flex min-h-10 items-center justify-center px-3 text-xs font-semibold transition ${
                           status === option
                             ? option === 'completed'
-                              ? 'border-emerald-200 bg-emerald-600 text-white'
+                              ? 'rounded-[var(--ailines-radius-md)] border border-emerald-400/40 bg-emerald-400/15 text-emerald-100'
                               : option === 'in_progress'
-                                ? 'border-sky-200 bg-sky-700 text-white'
-                                : 'border-slate-300 bg-slate-700 text-white'
-                            : 'border-slate-200 bg-white text-slate-600 hover:border-sky-200 hover:text-sky-800'
+                                ? 'rounded-[var(--ailines-radius-md)] border border-sky-400/45 bg-sky-400/15 text-sky-100'
+                                : 'rounded-[var(--ailines-radius-md)] border border-white/20 bg-white/12 text-[var(--ailines-text)]'
+                            : 'liquid-button-ghost'
                         }`}
                       >
                         {statusLabels[option]}
@@ -297,7 +295,7 @@ export function InteractivePhaseTasks({ tasks, goal, mode = 'deep', courseId, ph
                       event.stopPropagation();
                       toggleExpanded(index);
                     }}
-                    className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-sky-800 transition hover:text-sky-900 focus:outline-none"
+                    className="liquid-button-ghost mt-4 inline-flex min-h-10 items-center gap-1.5 px-4 text-sm"
                   >
                     {isExpanded ? '收起详情' : '展开详情'}
                     <ChevronDown className={`h-4 w-4 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
@@ -306,25 +304,25 @@ export function InteractivePhaseTasks({ tasks, goal, mode = 'deep', courseId, ph
               </div>
 
               {isExpanded ? (
-                <div className="mt-5 grid gap-3 border-t border-white/80 pt-4 text-sm leading-6 text-slate-700 md:grid-cols-3">
-                  <div className="rounded-xl bg-white p-4">
-                    <p className="font-semibold text-slate-950">行动步骤</p>
+                <div className="mt-5 grid gap-4 border-t border-white/10 pt-4 text-sm leading-6 text-[var(--ailines-text)] md:grid-cols-3">
+                  <div className="liquid-surface-soft p-4">
+                    <p className="font-semibold text-[var(--ailines-text)]">行动步骤</p>
                     <ol className="mt-2 list-decimal space-y-1 pl-4">
                       <li>阅读任务说明</li>
                       <li>完成对应学习或练习</li>
                       <li>整理当前任务产出物</li>
                     </ol>
                   </div>
-                  <div className="rounded-xl bg-white p-4">
-                    <p className="font-semibold text-slate-950">完成检查</p>
+                  <div className="liquid-surface-soft p-4">
+                    <p className="font-semibold text-[var(--ailines-text)]">完成检查</p>
                     <ul className="mt-2 list-disc space-y-1 pl-4">
                       <li>我能说清楚这个任务的目标</li>
                       <li>我已经完成产出物</li>
                       <li>我知道下一步要做什么</li>
                     </ul>
                   </div>
-                  <div className="rounded-xl bg-white p-4">
-                    <p className="font-semibold text-slate-950">记录提示</p>
+                  <div className="liquid-surface-soft p-4">
+                    <p className="font-semibold text-[var(--ailines-text)]">记录提示</p>
                     <p className="mt-2">可以把疑问整理后点击“问 AILINES AI”继续追问，也可以记录本任务遇到的卡点。</p>
                   </div>
                 </div>

@@ -8,10 +8,10 @@ export function CapabilityGrid() {
     <section className="mx-auto w-full max-w-6xl px-4 pb-16 pt-10 sm:px-6 lg:px-8">
       <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-sm font-semibold text-sky-700">核心能力</p>
-          <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-950">从目标到行动计划</h2>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--ailines-cyan)]">核心能力</p>
+          <h2 className="mt-2 text-2xl font-semibold tracking-tight text-[var(--ailines-text)]">从目标到行动计划</h2>
         </div>
-        <p className="max-w-xl text-sm leading-6 text-slate-600">
+        <p className="max-w-xl text-sm leading-6 text-[var(--ailines-muted)]">
           AILINES AI 会把学习目标拆成课程路线、阶段任务、学习资料和可记录的进度。
         </p>
       </div>
@@ -22,13 +22,13 @@ export function CapabilityGrid() {
           return (
             <article
               key={item.title}
-              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-900/5 transition hover:border-sky-200 hover:shadow-md hover:shadow-sky-900/10"
+              className="liquid-surface interactive-card p-5"
             >
-              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-700">
+              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-[var(--ailines-cyan)]">
                 <Icon className="h-5 w-5" />
               </div>
-              <h3 className="text-base font-semibold text-slate-950">{item.title}</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-600">{item.description}</p>
+              <h3 className="text-base font-semibold text-[var(--ailines-text)]">{item.title}</h3>
+              <p className="mt-2 text-sm leading-6 text-[var(--ailines-muted)]">{item.description}</p>
             </article>
           );
         })}

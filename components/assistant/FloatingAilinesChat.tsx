@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Bot, ChevronDown, ExternalLink, Loader2, Send, X } from 'lucide-react';
+import { LiquidEmptyState } from '@/components/ui/liquid-empty-state';
 
 type PageType = 'plan' | 'phase' | 'progress' | 'learn' | 'home' | 'unknown';
 type PlanMode = 'lite' | 'deep';
@@ -173,7 +174,7 @@ export function FloatingAilinesChat(props: FloatingAilinesChatProps) {
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-4 right-3 z-50 inline-flex max-w-[calc(100vw-1.5rem)] items-center gap-2 rounded-full bg-sky-700 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-sky-900/20 transition hover:bg-sky-800 focus:outline-none focus:ring-4 focus:ring-sky-200 sm:bottom-6 sm:right-6 sm:px-5"
+        className="liquid-button fixed bottom-4 right-3 z-50 inline-flex max-w-[calc(100vw-1.5rem)] items-center gap-2 px-4 py-3 text-sm sm:bottom-6 sm:right-6 sm:px-5"
         aria-label="打开 AILINES AI 学习助手"
       >
         <Bot className="h-5 w-5" />
@@ -183,65 +184,75 @@ export function FloatingAilinesChat(props: FloatingAilinesChatProps) {
   }
 
   return (
-    <aside className="fixed inset-x-2 bottom-2 z-50 mx-auto flex max-h-[calc(100dvh-1rem)] w-[calc(100vw-1rem)] max-w-[460px] flex-col overflow-hidden rounded-3xl border border-sky-100 bg-white shadow-2xl shadow-sky-950/20 sm:inset-x-auto sm:bottom-6 sm:right-6 sm:max-h-[70vh] sm:w-[420px]">
-      <header className="border-b border-sky-100 bg-sky-700 px-4 py-3 text-white">
+    <aside className="liquid-modal liquid-edge-highlight fixed inset-x-2 bottom-2 z-50 mx-auto flex max-h-[calc(100dvh-1rem)] w-[calc(100vw-1rem)] max-w-[460px] flex-col overflow-hidden sm:inset-x-auto sm:bottom-6 sm:right-6 sm:max-h-[70vh] sm:w-[420px]">
+      <header className="border-b border-white/10 bg-[rgba(255,255,255,0.04)] px-4 py-3">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <Bot className="h-5 w-5" />
-              <h2 className="text-base font-semibold">AILINES AI 学习助手</h2>
+              <Bot className="h-5 w-5 text-[var(--ailines-cyan)]" />
+              <h2 className="text-base font-semibold text-[var(--ailines-text)]">AILINES AI 学习助手</h2>
             </div>
-            <p className="mt-1 break-words text-xs leading-5 text-sky-50">{contextLabel}：{truncateText(contextTitle, 42)}</p>
+            <p className="mt-1 break-words text-xs leading-5 text-[var(--ailines-muted)]">{contextLabel}：{truncateText(contextTitle, 42)}</p>
           </div>
           <div className="flex items-center gap-1">
-            <button type="button" onClick={() => setIsOpen(false)} className="rounded-full p-2 text-sky-50 transition hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white/70" aria-label="收起对话框">
+            <button type="button" onClick={() => setIsOpen(false)} className="liquid-icon-button inline-flex h-9 w-9" aria-label="收起对话框">
               <ChevronDown className="h-4 w-4" />
             </button>
-            <button type="button" onClick={() => setMessages([])} className="rounded-full p-2 text-sky-50 transition hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white/70" aria-label="清空当前对话">
+            <button type="button" onClick={() => setMessages([])} className="liquid-icon-button inline-flex h-9 w-9" aria-label="清空当前对话">
               <X className="h-4 w-4" />
             </button>
           </div>
         </div>
       </header>
 
-      <div className="border-b border-slate-100 bg-sky-50 px-4 py-3 text-xs leading-5 text-slate-700">
-        <p className="font-semibold text-sky-900">我会结合当前页面语境回答，不脱离学习场景。</p>
+      <div className="border-b border-white/10 bg-[rgba(56,189,248,0.08)] px-4 py-3 text-xs leading-5 text-[var(--ailines-muted)]">
+        <p className="font-semibold text-[var(--ailines-cyan)]">我会结合当前页面语境回答，不脱离学习场景。</p>
         {contextSummary ? <p className="mt-1 break-words">{contextSummary}</p> : <p className="mt-1">可以直接问“这个阶段我应该先做什么？”</p>}
       </div>
 
-      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-slate-50 px-4 py-4">
+      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4">
         {messages.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-sky-200 bg-white p-4 text-sm leading-6 text-slate-600">
-            试试问：这个阶段我应该先做什么？或者“这个概念是什么意思？”
-          </div>
+          <LiquidEmptyState
+            icon={<Bot className="h-5 w-5" />}
+            title="开始你的第一个提问"
+            description="试试问：这个阶段我应该先做什么？或者“这个概念是什么意思？”"
+          />
         ) : null}
         {messages.map((message, index) => {
           const isUser = message.role === 'user';
           return (
             <article key={`${message.role}-${index}-${message.content.slice(0, 12)}`} className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}>
-              <div className={`min-w-0 max-w-[88%] rounded-2xl px-4 py-3 text-sm leading-6 ${isUser ? 'bg-sky-700 text-white' : 'border border-slate-200 bg-white text-slate-700'}`}>
-                <p className="whitespace-pre-wrap break-words">{message.content}</p>
-                {!isUser && message.references?.length ? (
-                  <details className="mt-3 rounded-xl bg-slate-50 p-3 text-xs text-slate-600" open={false}>
-                    <summary className="cursor-pointer font-semibold text-sky-800">参考资料</summary>
-                    <div className="mt-2 space-y-2">
-                      {message.references.slice(0, 3).map((reference) => (
-                        <a key={reference.url} href={reference.url} target="_blank" rel="noreferrer" className="block min-w-0 rounded-lg border border-slate-200 bg-white p-2 transition hover:border-sky-200 hover:bg-sky-50">
-                          <span className="block break-words font-semibold text-slate-900">{reference.title}</span>
-                          <span className="mt-1 inline-flex items-center gap-1 text-sky-700">{reference.source || '参考资料'} · 打开 <ExternalLink className="h-3 w-3" /></span>
-                        </a>
-                      ))}
-                    </div>
-                  </details>
-                ) : null}
-              </div>
+              {isUser ? (
+                <div className="min-w-0 max-w-[88%] rounded-[var(--ailines-radius-lg)] border border-white/15 bg-[rgba(56,189,248,0.16)] px-4 py-3 text-sm leading-6 text-[var(--ailines-text)]">
+                  <p className="whitespace-pre-wrap break-words">{message.content}</p>
+                </div>
+              ) : (
+                <div className="liquid-panel block min-w-0 max-w-[92%] p-4">
+                  <div className="liquid-prose">
+                    <p className="whitespace-pre-wrap break-words">{message.content}</p>
+                  </div>
+                  {message.references?.length ? (
+                    <details className="mt-3" open={false}>
+                      <summary className="cursor-pointer text-xs font-semibold text-[var(--ailines-cyan)]">参考资料</summary>
+                      <div className="mt-2 space-y-2">
+                        {message.references.slice(0, 3).map((reference) => (
+                          <a key={reference.url} href={reference.url} target="_blank" rel="noreferrer" className="liquid-surface-soft block min-w-0 p-3">
+                            <span className="block break-words text-xs font-semibold text-[var(--ailines-text)]">{reference.title}</span>
+                            <span className="mt-1 inline-flex items-center gap-1 text-[11px] text-[var(--ailines-muted)]">{reference.source || '参考资料'} · 打开 <ExternalLink className="h-3 w-3" /></span>
+                          </a>
+                        ))}
+                      </div>
+                    </details>
+                  ) : null}
+                </div>
+              )}
             </article>
           );
         })}
         {isSending ? (
           <div className="flex justify-start">
-            <div className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600">
-              <Loader2 className="h-4 w-4 animate-spin text-sky-700" />
+            <div className="liquid-surface-soft inline-flex items-center gap-2 px-4 py-3 text-sm text-[var(--ailines-muted)]">
+              <Loader2 className="h-4 w-4 animate-spin text-[var(--ailines-cyan)]" />
               AILINES AI 正在结合当前页面思考...
             </div>
           </div>
@@ -249,7 +260,7 @@ export function FloatingAilinesChat(props: FloatingAilinesChatProps) {
         <div ref={messagesEndRef} />
       </div>
 
-      <div className="border-t border-slate-100 bg-white p-3">
+      <div className="border-t border-white/10 bg-[rgba(255,255,255,0.03)] p-3">
         <div className="flex gap-2">
           <textarea
             value={input}
@@ -257,19 +268,19 @@ export function FloatingAilinesChat(props: FloatingAilinesChatProps) {
             onKeyDown={handleKeyDown}
             rows={2}
             placeholder="输入你的问题，Enter 发送"
-            className="min-h-12 flex-1 resize-none rounded-2xl border border-slate-200 px-3 py-2 text-sm leading-6 text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-sky-300 focus:ring-4 focus:ring-sky-100"
+            className="liquid-textarea min-h-12 flex-1 text-sm"
           />
           <button
             type="button"
             onClick={() => void sendMessage()}
             disabled={isSending || !input.trim()}
-            className="inline-flex min-h-12 w-14 items-center justify-center rounded-2xl bg-sky-700 text-white transition hover:bg-sky-800 focus:outline-none focus:ring-4 focus:ring-sky-100 disabled:cursor-not-allowed disabled:bg-slate-300"
+            className="liquid-button inline-flex min-h-12 w-14 shrink-0 items-center justify-center"
             aria-label="发送问题"
           >
             {isSending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
           </button>
         </div>
-        <p className="mt-2 text-center text-[11px] text-slate-400">Shift + Enter 换行</p>
+        <p className="mt-2 text-center text-[11px] text-[var(--ailines-muted)]">Shift + Enter 换行</p>
       </div>
     </aside>
   );

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { AlertTriangle, CheckCircle2, Home, RefreshCw } from 'lucide-react';
 import { CoursePlanView } from '@/components/course/CoursePlanView';
 import { LitePlanView } from '@/components/course/LitePlanView';
+import { LiquidEmptyState } from '@/components/ui/liquid-empty-state';
 import { getCurrentUser } from '@/lib/auth/currentUser';
 import { getCourseOwnedByRequester } from '@/lib/course/courseRepository';
 import { getCourseProgress, recomputeCourseProgress } from '@/lib/course/courseProgressRepository';
@@ -37,21 +38,25 @@ function sourceForStoredCourse(source?: string | null): CourseContentSource {
 function MissingCourseState({ message }: { message?: string }) {
   return (
     <div className="mx-auto flex min-h-[70vh] w-full max-w-3xl items-center justify-center px-4 py-12">
-      <section className="rounded-3xl border border-amber-100 bg-white p-8 text-center shadow-sm shadow-sky-900/5">
-        <AlertTriangle className="mx-auto h-10 w-10 text-amber-600" />
-        <h1 className="mt-4 text-3xl font-semibold tracking-tight text-slate-950">历史课堂不存在或已失效</h1>
-        <p className="mt-3 text-base leading-7 text-slate-600">{message || '没有找到这门历史课堂。你可以返回首页重新生成课程。'}</p>
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
-          <Link href="/" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-100">
-            <Home className="h-4 w-4" />
-            返回首页
-          </Link>
-          <Link href="/" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-sky-700 px-5 text-sm font-semibold text-white transition hover:bg-sky-800 focus:outline-none focus:ring-4 focus:ring-sky-200">
-            <RefreshCw className="h-4 w-4" />
-            重新生成
-          </Link>
-        </div>
-      </section>
+      <div className="w-full">
+        <LiquidEmptyState
+          icon={<AlertTriangle className="h-5 w-5" />}
+          title="历史课堂不存在或已失效"
+          description={message || '没有找到这门历史课堂。你可以返回首页重新生成课程。'}
+          action={
+            <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
+              <Link href="/" className="liquid-button-secondary inline-flex min-h-12 items-center justify-center gap-2 px-5 text-sm">
+                <Home className="h-4 w-4" />
+                返回首页
+              </Link>
+              <Link href="/" className="liquid-button inline-flex min-h-12 items-center justify-center gap-2 px-5 text-sm">
+                <RefreshCw className="h-4 w-4" />
+                重新生成
+              </Link>
+            </div>
+          }
+        />
+      </div>
     </div>
   );
 }
@@ -82,12 +87,12 @@ export async function StoredCoursePlan({ courseId, anonymousId }: { courseId: st
   const anonymousQuery = ownedAnonymousId && !user ? `&anonymousId=${encodeURIComponent(ownedAnonymousId)}` : '';
 
   const notice = (
-    <section className="flex flex-col gap-3 rounded-3xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800 shadow-sm shadow-sky-900/5 sm:flex-row sm:items-center sm:justify-between">
+    <section className="liquid-alert-success flex flex-col gap-3 p-4 text-sm sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <p className="flex items-center gap-2 font-semibold text-emerald-900"><CheckCircle2 className="h-4 w-4" />已恢复历史课堂</p>
+        <p className="flex items-center gap-2 font-semibold text-emerald-200"><CheckCircle2 className="h-4 w-4" />已恢复历史课堂</p>
         <p className="mt-1 font-medium">已为你恢复保存过的课程内容。</p>
       </div>
-      <Link href={`/progress?goal=${encodeURIComponent(goal)}&mode=${result.course.mode}&courseId=${encodeURIComponent(result.course.id)}${anonymousQuery}`} className="inline-flex min-h-10 items-center justify-center rounded-xl bg-emerald-700 px-4 text-sm font-semibold text-white transition hover:bg-emerald-800 focus:outline-none focus:ring-4 focus:ring-emerald-100">
+      <Link href={`/progress?goal=${encodeURIComponent(goal)}&mode=${result.course.mode}&courseId=${encodeURIComponent(result.course.id)}${anonymousQuery}`} className="liquid-button inline-flex min-h-10 items-center justify-center px-4 text-sm">
         进入进度追踪
       </Link>
     </section>

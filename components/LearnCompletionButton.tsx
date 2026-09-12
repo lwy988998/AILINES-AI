@@ -158,18 +158,18 @@ export function LearnCompletionButton({ goal, mode, courseId, taskId, phaseIndex
       <button
         type="button"
         onClick={markCompleted}
-        className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl px-4 text-sm font-semibold transition focus:outline-none focus:ring-4 ${
+        className={`inline-flex min-h-11 items-center justify-center gap-2 px-4 text-sm font-semibold transition focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--ailines-focus)] ${
           completed
-            ? 'bg-emerald-50 text-emerald-700 focus:ring-emerald-100'
-            : 'bg-sky-700 text-white hover:bg-sky-800 focus:ring-sky-200'
+            ? 'rounded-[var(--ailines-radius-md)] border border-[rgba(52,211,153,0.35)] bg-[rgba(52,211,153,0.14)] text-emerald-100 hover:bg-[rgba(52,211,153,0.2)]'
+            : 'liquid-button'
         }`}
       >
         <CheckCircle2 className="h-4 w-4" />
         {completed ? '已完成' : '标记本节已完成'}
       </button>
-      <p className={`text-xs font-medium ${completed ? 'text-emerald-700' : 'text-sky-700'}`}>{completed ? '完成得很好。现在可以继续下一节，或回到课程大纲复习。' : syncLabel}</p>
+      <p className={`text-xs font-medium ${completed ? 'text-emerald-200' : 'text-[var(--ailines-muted)]'}`}>{completed ? '完成得很好。现在可以继续下一节，或回到课程大纲复习。' : syncLabel}</p>
       {progressHref ? (
-        <Link href={progressHref} className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-700 interactive-button transition hover:text-sky-900">
+        <Link href={progressHref} className="interactive-button inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--ailines-cyan)] transition hover:text-white">
           <ListChecks className="h-3.5 w-3.5" />
           返回进度页
         </Link>

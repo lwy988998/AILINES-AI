@@ -13,7 +13,7 @@ export default async function MembershipPage() {
   const tier = normalizeMembershipTier(user?.membershipTier);
 
   return (
-    <main className="min-h-screen bg-[#f5f9ff]">
+    <main className="liquid-page mobile-app-page">
       <SiteHeader />
       <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
         <MembershipHero tier={tier} />

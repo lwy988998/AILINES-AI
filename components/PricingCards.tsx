@@ -24,9 +24,9 @@ const planCopy: Record<MembershipTier, { name: string; description: string; feat
 export function PricingCards({ currentTier = 'free' }: { currentTier?: MembershipTier; isLoggedIn?: boolean }) {
   return (
     <section className="space-y-4">
-      <div className="rounded-3xl border border-sky-100 bg-sky-50 px-5 py-4 text-sm leading-6 text-sky-900">
-        <p className="font-semibold">会员开通说明</p>
-        <p className="mt-1">如需开通 Pro 或 Max，请联系管理员。当前页面展示 Free / Pro / Max 的权益与额度。</p>
+      <div className="liquid-alert text-sm leading-6">
+        <p className="font-semibold text-[var(--ailines-text)]">会员开通说明</p>
+        <p className="mt-1 text-[var(--ailines-muted)]">如需开通 Pro 或 Max，请联系管理员。当前页面展示 Free / Pro / Max 的权益与额度。</p>
       </div>
       <div className="grid gap-4 lg:grid-cols-3">
         {planOrder.map((tier) => {
@@ -45,20 +45,24 @@ export function PricingCards({ currentTier = 'free' }: { currentTier?: Membershi
           return (
             <article
               key={tier}
-              className={`relative rounded-3xl border bg-white p-6 shadow-sm shadow-sky-900/5 ${
-                plan.featured ? 'border-sky-400 ring-4 ring-sky-100' : 'border-sky-100'
-              }`}
+              className={`flex flex-col p-5 sm:p-6 ${plan.featured ? 'liquid-surface-strong liquid-edge-highlight' : 'liquid-surface'}`}
             >
-              {plan.featured ? (
-                <span className="absolute right-5 top-5 rounded-full bg-sky-700 px-3 py-1 text-xs font-semibold text-white">推荐</span>
-              ) : null}
-              <h2 className="text-xl font-semibold tracking-tight text-slate-950">{plan.name}</h2>
-              <p className="mt-3 text-4xl font-semibold tracking-tight text-slate-950">{getMembershipLabel(tier)}</p>
-              <p className="mt-3 min-h-12 text-sm leading-6 text-slate-600">{plan.description}</p>
+              <div className="flex items-start justify-between gap-3">
+                <h2 className="text-lg font-semibold tracking-tight text-[var(--ailines-text)]">{plan.name}</h2>
+                <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+                  {plan.featured ? (
+                    <span className="liquid-badge liquid-badge-pro inline-flex">推荐</span>
+                  ) : null}
+                  {isCurrent ? (
+                    <span className="liquid-badge liquid-badge-success inline-flex">当前 · {getMembershipLabel(tier)}</span>
+                  ) : null}
+                </div>
+              </div>
+              <p className="mt-4 min-h-12 text-sm leading-6 text-[var(--ailines-muted)]">{plan.description}</p>
               <ul className="mt-6 space-y-3">
                 {benefits.map((benefit) => (
-                  <li key={benefit} className="flex gap-3 text-sm leading-6 text-slate-700">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-sky-700" />
+                  <li key={benefit} className="flex gap-3 text-sm leading-6 text-[var(--ailines-text)]">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--ailines-cyan)]" />
                     <span>{benefit}</span>
                   </li>
                 ))}
@@ -66,9 +70,7 @@ export function PricingCards({ currentTier = 'free' }: { currentTier?: Membershi
               <button
                 type="button"
                 disabled
-                className={`mt-7 inline-flex min-h-12 w-full cursor-not-allowed items-center justify-center rounded-xl px-5 text-sm font-semibold ${
-                  isCurrent ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-500'
-                }`}
+                className={`mt-7 inline-flex min-h-11 w-full items-center justify-center px-5 text-sm ${isCurrent ? 'liquid-button-secondary' : 'liquid-button-ghost'}`}
               >
                 {isCurrent ? '当前方案' : '联系管理员开通'}
               </button>

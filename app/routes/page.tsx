@@ -3,7 +3,7 @@ import { SiteHeader } from '@/components/site-header';
 
 export default function RoutesPage() {
   return (
-    <main className="min-h-screen bg-[#f5f9ff]">
+    <main className="liquid-page mobile-app-page">
       <SiteHeader />
       <RoutesClient />
     </main>

@@ -1,17 +1,30 @@
+import Image from 'next/image';
 import { RegisterForm } from '@/components/auth/RegisterForm';
 import { SiteHeader } from '@/components/site-header';
 
 export default function RegisterPage() {
   return (
-    <main className="min-h-screen bg-[radial-gradient(circle_at_top,rgba(219,234,254,0.9),rgba(248,251,255,0.98)_44%,rgba(255,255,255,1))]">
+    <main className="liquid-page">
       <SiteHeader />
-      <section className="mx-auto flex w-full max-w-md flex-col px-4 py-14 sm:px-6">
-        <div className="text-center">
-          <p className="text-sm font-semibold text-sky-700">AILINES AI 账号</p>
-          <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-950">注册 AILINES AI</h1>
-          <p className="mt-3 text-sm leading-6 text-slate-600">只需要邮箱和密码。注册后会自动关联当前浏览器里的历史课堂和学习进度。</p>
+      <section className="relative mx-auto flex w-full max-w-md flex-col items-center px-4 pb-16 pt-10 sm:px-6 md:pt-14">
+        <div className="relative inline-flex items-center justify-center">
+          {/* 柔和冰蓝光池：深蓝 Logo 在深空背景上清晰可读（Logo 像素不动） */}
+          <span aria-hidden="true" className="liquid-bloom" />
+          <Image
+            src="/ailines-logo-transparent.png"
+            alt="AILINES AI"
+            width={1024}
+            height={776}
+            priority
+            className="liquid-logo relative z-10 h-24 w-auto max-w-full object-contain md:h-28"
+          />
         </div>
-        <RegisterForm />
+
+        <div className="relative mt-6 w-full">
+          {/* 青紫折射光源：让玻璃卡片有东西可以折射 */}
+          <span aria-hidden="true" className="liquid-bloom-accent" />
+          <RegisterForm />
+        </div>
       </section>
     </main>
   );

@@ -51,14 +51,14 @@ function CourseGenerationPendingState({ goal, mode, anonymousId, message }: { go
   const fallbackMessage = buildUnavailableCourseContentNotice('\u8fd9\u95e8\u8bfe\u7a0b');
   return (
     <div className="mx-auto flex min-h-[70vh] w-full max-w-3xl items-center justify-center px-4 py-12">
-      <section className="rounded-3xl border border-amber-100 bg-white p-8 text-center shadow-sm shadow-sky-900/5">
-        <h1 className="text-3xl font-semibold tracking-tight text-slate-950">{'\u8bfe\u7a0b\u751f\u6210\u6682\u672a\u5b8c\u6210'}</h1>
-        <p className="mt-3 text-base leading-7 text-slate-600">{message || fallbackMessage}</p>
-        <p className="mt-2 text-sm leading-6 text-slate-500">{'\u4f60\u53ef\u4ee5\u70b9\u51fb\u91cd\u8bd5\uff0cAILINES AI \u4f1a\u91cd\u65b0\u6839\u636e'}{'"'}{goal}{'"'}{'\u751f\u6210\u5b66\u4e60\u8def\u7ebf\u3002\u684c\u9762\u5f00\u53d1\u73af\u5883\u8bf7\u786e\u8ba4\u672c\u5730\u670d\u52a1\u5df2\u542f\u52a8\uff0c\u6a21\u578b\u914d\u7f6e\u53ef\u7528\u3002'}</p>
+      <section className="liquid-surface-strong liquid-edge-highlight w-full p-8 text-center">
+        <h1 className="text-3xl font-semibold tracking-tight text-[var(--ailines-text)]">{'\u8bfe\u7a0b\u751f\u6210\u6682\u672a\u5b8c\u6210'}</h1>
+        <p className="mt-3 text-base leading-7 text-[var(--ailines-muted)]">{message || fallbackMessage}</p>
+        <p className="mt-2 text-sm leading-6 text-[var(--ailines-muted)]">{'\u4f60\u53ef\u4ee5\u70b9\u51fb\u91cd\u8bd5\uff0cAILINES AI \u4f1a\u91cd\u65b0\u6839\u636e'}{'"'}{goal}{'"'}{'\u751f\u6210\u5b66\u4e60\u8def\u7ebf\u3002\u684c\u9762\u5f00\u53d1\u73af\u5883\u8bf7\u786e\u8ba4\u672c\u5730\u670d\u52a1\u5df2\u542f\u52a8\uff0c\u6a21\u578b\u914d\u7f6e\u53ef\u7528\u3002'}</p>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
-          <Link href={retryHref} className="inline-flex min-h-12 items-center justify-center rounded-xl bg-sky-700 px-5 text-sm font-semibold text-white transition hover:bg-sky-800 focus:outline-none focus:ring-4 focus:ring-sky-200">{'\u91cd\u8bd5\u751f\u6210'}</Link>
-          {mode === 'deep' ? <Link href={liteRetryHref} className="inline-flex min-h-12 items-center justify-center rounded-xl border border-sky-200 bg-sky-50 px-5 text-sm font-semibold text-sky-800 transition hover:bg-sky-100 focus:outline-none focus:ring-4 focus:ring-sky-100">{'\u5148\u751f\u6210\u5feb\u901f\u89c4\u5212'}</Link> : null}
-          <Link href="/" className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-100">{'\u8fd4\u56de\u9996\u9875'}</Link>
+          <Link href={retryHref} className="liquid-button inline-flex min-h-12 items-center justify-center px-5 text-sm">{'\u91cd\u8bd5\u751f\u6210'}</Link>
+          {mode === 'deep' ? <Link href={liteRetryHref} className="liquid-button-secondary inline-flex min-h-12 items-center justify-center px-5 text-sm">{'\u5148\u751f\u6210\u5feb\u901f\u89c4\u5212'}</Link> : null}
+          <Link href="/" className="liquid-button-ghost inline-flex min-h-12 items-center justify-center px-5 text-sm">{'\u8fd4\u56de\u9996\u9875'}</Link>
         </div>
       </section>
     </div>
@@ -85,7 +85,7 @@ export default async function PlanPage({ searchParams }: PlanPageProps) {
 
   if (courseId) {
     return (
-      <main className="learn-app-page min-h-screen bg-[#f5f9ff]">
+      <main className="liquid-page mobile-app-page">
         <SiteHeader />
         <Suspense
           fallback={
@@ -101,7 +101,7 @@ export default async function PlanPage({ searchParams }: PlanPageProps) {
   }
 
   return (
-    <main className="learn-app-page min-h-screen bg-[#f5f9ff]">
+    <main className="liquid-page mobile-app-page">
       <SiteHeader />
       <Suspense
         fallback={
@@ -219,19 +219,19 @@ async function GeneratedPlanContent({ params }: { params: Awaited<PlanPageProps[
 
   const notice = rawGoal ? (
     <section
-      className={`flex flex-col gap-3 rounded-3xl border p-4 text-sm shadow-sm shadow-sky-900/5 sm:flex-row sm:items-center sm:justify-between ${
-        isAIPlan ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-sky-100 bg-white text-slate-700'
+      className={`flex flex-col gap-3 p-4 text-sm sm:flex-row sm:items-center sm:justify-between ${
+        isAIPlan ? 'liquid-alert-success' : 'liquid-alert'
       }`}
     >
       <div className="space-y-1">
-        <p className="font-semibold text-slate-900">
+        <p className={`font-semibold ${isAIPlan ? 'text-emerald-200' : 'text-[var(--ailines-text)]'}`}>
           {isAIPlan ? (mode === 'lite' ? '已生成快速 AILINES AI 学习方案' : '已生成深度 AILINES AI 学习方案') : '已为你生成课程结构'}
         </p>
       </div>
       {!isAIPlan ? (
         <Link
           href={retryHref}
-          className="inline-flex min-h-10 items-center justify-center rounded-xl bg-sky-600 px-4 text-sm font-semibold text-white transition hover:bg-sky-700 focus:outline-none focus:ring-4 focus:ring-sky-200"
+          className="liquid-button inline-flex min-h-10 items-center justify-center px-4 text-sm"
         >
           重新生成
         </Link>

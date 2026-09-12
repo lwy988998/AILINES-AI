@@ -177,16 +177,16 @@ function adaptSearchResource(resource: SearchResource): DisplayResource {
 function PhaseGenerationPendingState({ goal, mode, planHref, phaseHref }: { goal: string; mode: PlanMode; planHref: string; phaseHref: string }) {
   const retryHref = phaseHref;
   return (
-    <main className="learn-app-page min-h-screen bg-[#f5f9ff]">
+    <main className="liquid-page mobile-app-page">
       <SiteHeader />
-      <div className="mx-auto flex min-h-[70vh] w-full max-w-3xl items-center justify-center px-4 py-12 md:px-6">
-        <section className="rounded-3xl border border-amber-100 bg-white p-8 text-center shadow-sm shadow-sky-900/5">
-          <h1 className="text-3xl font-semibold tracking-tight text-slate-950">阶段内容暂未生成完成</h1>
-          <p className="mt-3 text-base leading-7 text-slate-600">{buildUnavailableCourseContentNotice('这个阶段')}</p>
-          <p className="mt-2 text-sm leading-6 text-slate-500">当前课程结构还不完整，暂时无法生成阶段讲解、任务、课件和知识结构。请回到课程页重新生成或刷新后重试。</p>
-          <div className="mt-6 flex flex-col gap-3 md:flex-row sm:justify-center">
-            <Link href={retryHref} className="inline-flex min-h-12 items-center justify-center rounded-xl bg-sky-700 px-5 text-sm font-semibold text-white interactive-button transition hover:bg-sky-800 focus:outline-none focus:ring-4 focus:ring-sky-200">重新生成阶段</Link>
-            <Link href={planHref} className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-700 interactive-button transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-100">返回课程大纲</Link>
+      <div className="mx-auto flex min-h-[70vh] w-full max-w-3xl items-center justify-center px-4 py-12 sm:px-6">
+        <section className="liquid-surface-strong liquid-edge-highlight w-full p-6 text-center animate-slide-up sm:p-8">
+          <h1 className="text-2xl font-semibold tracking-tight text-[var(--ailines-text)] sm:text-3xl">阶段内容暂未生成完成</h1>
+          <p className="mt-3 text-base leading-7 text-[var(--ailines-muted)]">{buildUnavailableCourseContentNotice('这个阶段')}</p>
+          <p className="mt-2 text-sm leading-6 text-[var(--ailines-muted)]">当前课程结构还不完整，暂时无法生成阶段讲解、任务、课件和知识结构。请回到课程页重新生成或刷新后重试。</p>
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
+            <Link href={retryHref} className="liquid-button inline-flex min-h-12 items-center justify-center px-5 text-sm">重新生成阶段</Link>
+            <Link href={planHref} className="liquid-button-secondary inline-flex min-h-12 items-center justify-center px-5 text-sm">返回课程大纲</Link>
           </div>
         </section>
       </div>
@@ -293,51 +293,51 @@ export default async function PhasePage({ searchParams }: PhasePageProps) {
   }
 
   return (
-    <main className="learn-app-page min-h-screen bg-[#f5f9ff]">
+    <main className="liquid-page mobile-app-page">
       {courseId ? <LastVisitedRecorder courseId={courseId} anonymousId={anonymousId} goal={goal} mode={mode} lastPageType="phase" lastPhaseIndex={phaseIndex} lastPhaseName={phaseName} /> : null}
       <SiteHeader />
-      <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8 md:px-6 lg:px-8 lg:py-10 xl:max-w-7xl">
-        <section className="min-w-0 rounded-3xl border border-sky-100 bg-white p-4 shadow-sm shadow-sky-900/5 animate-slide-up sm:p-8">
+      <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+        <section className="liquid-surface-strong liquid-edge-highlight min-w-0 p-5 animate-slide-up sm:p-8">
           <Link
             href={planHref}
-            className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 interactive-button transition hover:border-sky-200 hover:bg-sky-50 hover:text-sky-800 focus:outline-none focus:ring-4 focus:ring-sky-100"
+            className="liquid-button-ghost inline-flex min-h-11 items-center gap-2 px-4 text-sm"
           >
             <ArrowLeft className="h-4 w-4" />
             返回学习方案
           </Link>
           <div className="mt-8 grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-end">
             <div>
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-sky-50 px-3 py-2 text-sm font-medium text-sky-800">
+              <span className="liquid-chip inline-flex items-center gap-2">
                 <Route className="h-4 w-4" />
                 第 {phaseIndex} 阶段详情
-              </div>
-              <h1 className="break-words text-2xl font-semibold tracking-tight text-slate-950 sm:text-4xl lg:text-5xl">{stageTitle}</h1>
-              <p className="mt-4 max-w-3xl break-words text-base leading-8 text-slate-600 sm:text-lg">针对「{goal}」的阶段学习计划</p>
-              <div className="mt-4 rounded-2xl border border-sky-100 bg-white/80 p-4">
-                <div className="flex flex-wrap items-center justify-between gap-3 text-sm font-semibold text-slate-700">
+              </span>
+              <h1 className="mt-4 break-words text-2xl font-semibold tracking-tight text-[var(--ailines-text)] sm:text-4xl lg:text-5xl">{stageTitle}</h1>
+              <p className="mt-4 max-w-3xl break-words text-base leading-8 text-[var(--ailines-muted)] sm:text-lg">针对「{goal}」的阶段学习计划</p>
+              <div className="liquid-surface-soft mt-4 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 text-sm font-semibold text-[var(--ailines-text)]">
                   <span>{phaseCompleted ? '本阶段已完成' : inProgressTopicCount > 0 || completedTopicCount > 0 ? '当前阶段进度' : '本阶段未开始'}</span>
-                  <span>{stagePercent}% · {completedTopicCount}/{stageTopicTotal || 0} 节</span>
+                  <span className="text-[var(--ailines-muted)]">{stagePercent}% · {completedTopicCount}/{stageTopicTotal || 0} 节</span>
                 </div>
-                <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-slate-100">
-                  <div className="h-full rounded-full bg-sky-700 soft-progress-fill" style={{ width: `${stagePercent}%` }} />
+                <div className="liquid-progress mt-3">
+                  <div className={`liquid-progress-fill${phaseCompleted ? ' liquid-progress-fill-success' : ''}`} style={{ width: `${stagePercent}%` }} />
                 </div>
               </div>
-              <div className="mt-5 max-w-full rounded-2xl border border-sky-100 bg-sky-50 px-4 py-3 text-sm shadow-sm sm:w-fit">
-                <p className="font-semibold text-sky-800">当前模式：{modeLabel}</p>
-                <p className="mt-1 leading-6 text-slate-600">{modeDescription}</p>
+              <div className="liquid-alert mt-5 max-w-full text-sm sm:w-fit">
+                <p className="font-semibold text-[var(--ailines-cyan)]">当前模式：{modeLabel}</p>
+                <p className="mt-1 leading-6 text-[var(--ailines-muted)]">{modeDescription}</p>
               </div>
             </div>
             <div className="mobile-button-stack grid min-w-0 gap-3 md:grid-cols-2 lg:grid-cols-1">
               <Link
                 href={primaryLearnHref}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-sky-700 px-4 text-sm font-semibold text-white interactive-button transition hover:bg-sky-800 focus:outline-none focus:ring-4 focus:ring-sky-200"
+                className="liquid-button inline-flex min-h-12 items-center justify-center px-4 text-sm"
               >
                 <PlayCircle className="h-4 w-4" />
                 {phaseCompleted ? '复习本阶段' : completedTopicCount > 0 || inProgressTopicCount > 0 ? '继续本阶段' : '开始本阶段学习'}
               </Link>
               <Link
                 href={askHref}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-sky-200 bg-sky-50 px-4 text-sm font-semibold text-sky-800 interactive-button transition hover:bg-sky-100 focus:outline-none focus:ring-4 focus:ring-sky-100"
+                className="liquid-button-secondary inline-flex min-h-12 items-center justify-center px-4 text-sm"
               >
                 <Bot className="h-4 w-4" />
                 问 AILINES AI
@@ -346,52 +346,52 @@ export default async function PhasePage({ searchParams }: PhasePageProps) {
           </div>
         </section>
 
-        <section className="stagger-fade grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="interactive-card min-w-0 rounded-3xl border border-sky-100 bg-white p-4 shadow-sm shadow-sky-900/5 sm:p-5">
-            <p className="text-sm font-semibold text-sky-700">阶段名称</p>
-            <p className="mt-2 break-words text-lg font-semibold text-slate-950">{stageTitle}</p>
+        <section className="stagger-fade grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="interactive-card liquid-surface liquid-surface-card min-w-0 p-4 sm:p-5">
+            <p className="text-sm font-semibold text-[var(--ailines-muted)]">阶段名称</p>
+            <p className="mt-2 break-words text-lg font-semibold text-[var(--ailines-text)]">{stageTitle}</p>
           </div>
-          <div className="interactive-card min-w-0 rounded-3xl border border-sky-100 bg-white p-4 shadow-sm shadow-sky-900/5 sm:p-5">
-            <p className="text-sm font-semibold text-sky-700">当前学习目标</p>
-            <p className="mt-2 break-words text-lg font-semibold text-slate-950">{planStage.goal}</p>
+          <div className="interactive-card liquid-surface liquid-surface-card min-w-0 p-4 sm:p-5">
+            <p className="text-sm font-semibold text-[var(--ailines-muted)]">当前学习目标</p>
+            <p className="mt-2 break-words text-lg font-semibold text-[var(--ailines-text)]">{planStage.goal}</p>
           </div>
-          <div className="interactive-card min-w-0 rounded-3xl border border-sky-100 bg-white p-4 shadow-sm shadow-sky-900/5 sm:p-5">
-            <p className="text-sm font-semibold text-sky-700">推荐学习周期</p>
-            <p className="mt-2 flex min-w-0 items-center gap-2 break-words text-lg font-semibold text-slate-950">
-              <Clock3 className="h-4 w-4 text-sky-700" />
+          <div className="interactive-card liquid-surface liquid-surface-card min-w-0 p-4 sm:p-5">
+            <p className="text-sm font-semibold text-[var(--ailines-muted)]">推荐学习周期</p>
+            <p className="mt-2 flex min-w-0 items-center gap-2 break-words text-lg font-semibold text-[var(--ailines-text)]">
+              <Clock3 className="h-4 w-4 text-[var(--ailines-cyan)]" />
               {planStage.duration}
             </p>
           </div>
-          <div className="interactive-card min-w-0 rounded-3xl border border-sky-100 bg-white p-4 shadow-sm shadow-sky-900/5 sm:p-5">
-            <p className="text-sm font-semibold text-sky-700">适合人群</p>
-            <p className="mt-2 break-words text-sm leading-6 text-slate-600">{`适合正在学习「${goal}」并准备完成「${stageTitle}」阶段任务的学习者。`}</p>
+          <div className="interactive-card liquid-surface liquid-surface-card min-w-0 p-4 sm:p-5">
+            <p className="text-sm font-semibold text-[var(--ailines-muted)]">适合人群</p>
+            <p className="mt-2 break-words text-sm leading-6 text-[var(--ailines-muted)]">{`适合正在学习「${goal}」并准备完成「${stageTitle}」阶段任务的学习者。`}</p>
           </div>
         </section>
 
-        <section className="min-w-0 rounded-3xl border border-sky-100 bg-white p-4 shadow-sm shadow-sky-900/5 sm:p-8">
+        <section className="liquid-panel min-w-0 p-5 sm:p-6">
           <div className="mb-6">
-            <p className="text-sm font-semibold text-sky-700">阶段概览</p>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-950">阶段目标</h2>
-            <p className="mt-3 break-words leading-7 text-slate-600">{planStage.goal || planStage.description}</p>
-            <p className="mt-4 break-words rounded-2xl bg-sky-50 p-4 text-sm leading-6 text-sky-900">为什么先学：{stageWhy || planStage.description}</p>
-            <p className="mt-3 break-words rounded-2xl bg-slate-50 p-4 text-sm leading-6 text-slate-700">阶段产出：{stageOutput}</p>
+            <p className="text-sm font-semibold text-[var(--ailines-muted)]">阶段概览</p>
+            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-[var(--ailines-text)]">阶段目标</h2>
+            <p className="mt-3 break-words text-base leading-7 text-[var(--ailines-text)]">{planStage.goal || planStage.description}</p>
+            <p className="liquid-alert mt-4 break-words text-sm leading-6">为什么先学：{stageWhy || planStage.description}</p>
+            <p className="liquid-alert mt-3 break-words text-sm leading-6">阶段产出：{stageOutput}</p>
           </div>
-          <div className="grid gap-3 md:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-2">
             {stageTopics.map((topic, index) => {
               const topicNo = index + 1;
               const status = cardProgressItems.find((item) => item.phaseIndex === phaseIndex && item.topicIndex === topicNo)?.status || 'not_started';
               const href = createLearnHref({ goal, mode, courseId: courseId || undefined, anonymousId, phaseIndex, phaseName: stageTitle, topicIndex: topicNo, topic });
               return (
-                <article key={`${topic}-${topicNo}`} className={`interactive-card rounded-2xl border p-4 ${status === 'completed' ? 'border-emerald-100 bg-emerald-50' : status === 'in_progress' ? 'border-sky-100 bg-sky-50' : 'border-slate-200 bg-slate-50'}`}>
+                <article key={`${topic}-${topicNo}`} className="interactive-card liquid-surface-soft min-w-0 p-4">
                   <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="text-xs font-semibold text-sky-700">第 {topicNo} 节</p>
-                      <h3 className="mt-1 break-words font-semibold text-slate-950">{topic}</h3>
-                      <p className="mt-2 text-sm text-slate-600">{status === 'completed' ? '已完成，可以复习巩固。' : status === 'in_progress' ? '当前学习中，继续完成本节。' : '还未开始，从这里进入微课程。'}</p>
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-[var(--ailines-cyan)]">第 {topicNo} 节</p>
+                      <h3 className="mt-1 break-words font-semibold text-[var(--ailines-text)]">{topic}</h3>
+                      <p className="mt-2 text-sm text-[var(--ailines-muted)]">{status === 'completed' ? '已完成，可以复习巩固。' : status === 'in_progress' ? '当前学习中，继续完成本节。' : '还未开始，从这里进入微课程。'}</p>
                     </div>
-                    <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${status === 'completed' ? 'bg-emerald-100 text-emerald-700' : status === 'in_progress' ? 'bg-sky-100 text-sky-800' : 'bg-white text-slate-600'}`}>{status === 'completed' ? '已完成' : status === 'in_progress' ? '学习中' : '未开始'}</span>
+                    <span className={`liquid-badge inline-flex shrink-0 ${status === 'completed' ? 'liquid-badge-success' : status === 'in_progress' ? 'liquid-badge-info' : 'liquid-badge-neutral'}`}>{status === 'completed' ? '已完成' : status === 'in_progress' ? '学习中' : '未开始'}</span>
                   </div>
-                  <Link href={href} className="mt-4 inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-white px-3 text-sm font-semibold text-sky-800 ring-1 ring-sky-100 interactive-button transition hover:bg-sky-100 focus:outline-none focus:ring-4 focus:ring-sky-100">
+                  <Link href={href} className="liquid-button-ghost mt-4 inline-flex min-h-10 items-center justify-center gap-2 px-4 text-sm">
                     学习这一节<ArrowRight className="h-4 w-4" />
                   </Link>
                 </article>
@@ -401,11 +401,11 @@ export default async function PhasePage({ searchParams }: PhasePageProps) {
         </section>
 
         {phaseCompleted ? (
-          <section className="rounded-3xl border border-emerald-100 bg-emerald-50 p-5 shadow-sm shadow-sky-900/5 animate-soft-pop sm:p-6">
-            <p className="flex items-center gap-2 text-sm font-semibold text-emerald-800"><Trophy className="h-4 w-4" />本阶段已完成</p>
+          <section className="liquid-surface-strong liquid-edge-highlight min-w-0 p-5 animate-soft-pop sm:p-6">
+            <p className="flex items-center gap-2 text-sm font-semibold text-emerald-200"><Trophy className="h-4 w-4" />本阶段已完成</p>
             <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-              <Link href={planHref} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700">返回课程总览</Link>
-              <Link href={primaryLearnHref} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-200 bg-white px-4 text-sm font-semibold text-emerald-800 hover:bg-emerald-50">复习本阶段</Link>
+              <Link href={planHref} className="liquid-button inline-flex min-h-11 items-center justify-center px-4 text-sm">返回课程总览</Link>
+              <Link href={primaryLearnHref} className="liquid-button-secondary inline-flex min-h-11 items-center justify-center px-4 text-sm">复习本阶段</Link>
             </div>
           </section>
         ) : null}
@@ -418,30 +418,30 @@ export default async function PhasePage({ searchParams }: PhasePageProps) {
 
         <CourseMindMap mindMap={phaseMindMap} phases={planStage ? [planStage] : []} title="当前阶段知识结构" description="从步骤层级理解当前阶段的学习顺序。" goal={goal} mode={mode} />
 
-        <section className="min-w-0 rounded-3xl border border-sky-100 bg-white p-4 shadow-sm shadow-sky-900/5 sm:p-8">
+        <section className="liquid-surface min-w-0 p-5 sm:p-6">
           <div className="mb-6">
-            <p className="text-sm font-semibold text-sky-700">阶段相关资料</p>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-950">先整合，再作为参考资料使用</h2>
-            <p className="mt-3 break-words text-sm leading-6 text-slate-600">这些资料只作为本阶段的补充入口。正文学习仍以阶段导学、分步讲解、任务练习和验收标准为主，避免把链接列表当课程内容。</p>
+            <p className="text-sm font-semibold text-[var(--ailines-muted)]">阶段相关资料</p>
+            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-[var(--ailines-text)]">先整合，再作为参考资料使用</h2>
+            <p className="mt-3 break-words text-sm leading-6 text-[var(--ailines-muted)]">这些资料只作为本阶段的补充入口。正文学习仍以阶段导学、分步讲解、任务练习和验收标准为主，避免把链接列表当课程内容。</p>
           </div>
           <div className="grid gap-4 lg:grid-cols-2">
             {resources.map((resource) => (
-              <article key={resource.url} className="min-w-0 flex flex-col rounded-2xl border border-slate-200 p-4 sm:p-5">
+              <article key={resource.url} className="interactive-card liquid-surface-soft flex min-w-0 flex-col p-4 sm:p-5">
                 <div className="flex flex-wrap gap-2 text-xs font-semibold">
-                  <span className="rounded-full bg-sky-50 px-2.5 py-1 text-sky-800">{resource.type}</span>
-                  <span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-700">{resource.difficulty}</span>
-                  <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-indigo-700">{resource.language}</span>
-                  <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-emerald-700">{resource.free ? '免费' : '付费'}</span>
+                  <span className="liquid-chip inline-flex">{resource.type}</span>
+                  <span className="liquid-chip inline-flex">{resource.difficulty}</span>
+                  <span className="liquid-chip inline-flex">{resource.language}</span>
+                  <span className={`liquid-badge inline-flex ${resource.free ? 'liquid-badge-success' : 'liquid-badge-neutral'}`}>{resource.free ? '免费' : '付费'}</span>
                 </div>
-                <h3 className="mt-4 break-words text-lg font-semibold text-slate-950">{resource.title}</h3>
-                <p className="mt-2 break-words text-sm font-medium text-slate-500">来源：{resource.source}</p>
-                <p className="mt-2 flex-1 break-words text-sm leading-6 text-slate-600">{resource.description}</p>
-                <p className="mt-3 break-words rounded-xl bg-slate-50 p-3 text-sm leading-6 text-slate-700">推荐理由：{resource.reason}</p>
+                <h3 className="mt-4 break-words text-lg font-semibold text-[var(--ailines-text)]">{resource.title}</h3>
+                <p className="mt-2 break-words text-sm font-medium text-[var(--ailines-muted)]">来源：{resource.source}</p>
+                <p className="mt-2 flex-1 break-words text-sm leading-6 text-[var(--ailines-text)]">{resource.description}</p>
+                <p className="liquid-alert mt-3 break-words text-sm leading-6">推荐理由：{resource.reason}</p>
                 <a
                   href={resource.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-5 inline-flex items-center justify-center gap-2 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm font-semibold text-sky-800 interactive-button transition hover:bg-sky-100 focus:outline-none focus:ring-4 focus:ring-sky-100"
+                  className="liquid-button-secondary mt-5 inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm"
                 >
                   打开资源
                   <ExternalLink className="h-4 w-4" />
@@ -451,35 +451,35 @@ export default async function PhasePage({ searchParams }: PhasePageProps) {
           </div>
         </section>
 
-        <section className="min-w-0 rounded-3xl border border-sky-100 bg-white p-4 shadow-sm shadow-sky-900/5 sm:p-8">
+        <section className="liquid-panel min-w-0 p-5 sm:p-6">
           <div className="mb-6">
-            <p className="text-sm font-semibold text-sky-700">阶段验收 checklist</p>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-950">完成这些再进入下一阶段</h2>
+            <p className="text-sm font-semibold text-[var(--ailines-muted)]">阶段验收 checklist</p>
+            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-[var(--ailines-text)]">完成这些再进入下一阶段</h2>
           </div>
-          <div className="grid gap-3 md:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-2">
             {[planStage.checkpoint, stageOutput, ...phaseTasks.map((task) => task.output)].filter(Boolean).slice(0, 8).map((item) => (
-              <div key={item} className="flex min-w-0 gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm font-medium leading-6 text-slate-700">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-sky-700" />
+              <div key={item} className="liquid-surface-soft flex min-w-0 gap-3 p-4 text-sm font-medium leading-6 text-[var(--ailines-text)]">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--ailines-cyan)]" />
                 <span>{item}</span>
               </div>
             ))}
           </div>
         </section>
 
-        <section className="flex min-w-0 flex-col gap-3 rounded-3xl border border-sky-100 bg-white p-4 shadow-sm shadow-sky-900/5 md:flex-row sm:items-center sm:justify-between sm:p-5">
-          <div>
-            <p className="flex items-center gap-2 text-sm font-semibold text-sky-700">
+        <section className="liquid-surface-strong liquid-edge-highlight flex min-w-0 flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <div className="min-w-0">
+            <p className="flex items-center gap-2 text-sm font-semibold text-[var(--ailines-cyan)]">
               <Trophy className="h-4 w-4" />
               阶段完成后
             </p>
-            <p className="mt-2 break-words text-sm leading-6 text-slate-600">可以进入进度页勾选任务，或继续向 AILINES AI 追问本阶段卡点。</p>
+            <p className="mt-2 break-words text-sm leading-6 text-[var(--ailines-muted)]">可以进入进度页勾选任务，或继续向 AILINES AI 追问本阶段卡点。</p>
           </div>
           <div className="mobile-button-stack flex flex-col gap-3 md:flex-row">
-            <Link href={progressHref} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-sky-700 px-4 text-sm font-semibold text-white interactive-button transition hover:bg-sky-800 focus:outline-none focus:ring-4 focus:ring-sky-200">
+            <Link href={progressHref} className="liquid-button inline-flex min-h-11 items-center justify-center px-4 text-sm">
               <ClipboardCheck className="h-4 w-4" />
               开始执行
             </Link>
-            <Link href={askHref} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-sky-200 bg-sky-50 px-4 text-sm font-semibold text-sky-800 interactive-button transition hover:bg-sky-100 focus:outline-none focus:ring-4 focus:ring-sky-100">
+            <Link href={askHref} className="liquid-button-secondary inline-flex min-h-11 items-center justify-center px-4 text-sm">
               <Bot className="h-4 w-4" />
               问 AILINES AI
             </Link>

@@ -42,21 +42,63 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-8 space-y-5 rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-900/8">
-      <div className="space-y-2 text-left">
-        <label className="text-sm font-semibold text-slate-700" htmlFor="email">邮箱</label>
-        <input id="email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-slate-900 outline-none transition focus:border-sky-400 focus:ring-4 focus:ring-sky-100" />
+    <form
+      onSubmit={handleSubmit}
+      className="liquid-surface-strong liquid-edge-highlight w-full p-6 md:p-7"
+    >
+      <h1 className="text-center text-2xl font-bold tracking-tight text-[var(--ailines-text)]">欢迎回来</h1>
+      <p className="mt-2 text-center text-sm leading-6 text-[var(--ailines-muted)]">
+        登录后会自动绑定当前浏览器里的历史课堂和学习进度。
+      </p>
+
+      <div className="mt-6 space-y-4 text-left">
+        <div className="space-y-2">
+          <label className="block text-sm font-semibold text-[var(--ailines-muted)]" htmlFor="email">
+            邮箱
+          </label>
+          <input
+            id="email"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            required
+            placeholder="you@example.com"
+            className="liquid-input"
+          />
+        </div>
+        <div className="space-y-2">
+          <label className="block text-sm font-semibold text-[var(--ailines-muted)]" htmlFor="password">
+            密码
+          </label>
+          <input
+            id="password"
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            required
+            placeholder="请输入密码"
+            className="liquid-input"
+          />
+        </div>
       </div>
-      <div className="space-y-2 text-left">
-        <label className="text-sm font-semibold text-slate-700" htmlFor="password">密码</label>
-        <input id="password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-slate-900 outline-none transition focus:border-sky-400 focus:ring-4 focus:ring-sky-100" />
-      </div>
-      {error ? <p className="rounded-2xl bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">{error}</p> : null}
-      <button type="submit" disabled={isSubmitting} className="w-full rounded-2xl bg-sky-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-sky-600/20 transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-60">
+
+      {error ? <p className="liquid-alert-danger mt-4 text-sm font-medium">{error}</p> : null}
+
+      <button
+        type="submit"
+        disabled={isSubmitting}
+        className="liquid-button mt-6 w-full py-3 text-sm disabled:cursor-not-allowed"
+      >
         {isSubmitting ? '登录中…' : '登录'}
       </button>
-      <p className="text-center text-sm text-slate-500">
-        没有账号？ <Link href="/register" className="font-semibold text-sky-700 hover:text-sky-800">注册</Link>
+
+      <p className="mt-4 text-center text-sm text-[var(--ailines-muted)]">
+        没有账号？{' '}
+        <Link href="/register" className="font-semibold text-[var(--ailines-cyan)] hover:underline">
+          注册
+        </Link>
       </p>
     </form>
   );

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertCircle, BookOpen, CheckCircle2, Clock3, GraduationCap, Loader2, LogIn, PlayCircle, Plus, RefreshCw, Sparkles, Trash2, UserPlus } from 'lucide-react';
 import { AilinesGeneratingState } from '@/components/ui/AilinesGeneratingState';
+import { LiquidEmptyState } from '@/components/ui/liquid-empty-state';
 import { log } from '@/lib/log';
 
 type CourseStatus = 'not_started' | 'learning' | 'completed';
@@ -30,10 +31,12 @@ type MyCourseItem = {
 type LoadState = 'loading' | 'ready' | 'unauthenticated' | 'error';
 
 const statusMeta: Record<CourseStatus, { label: string; className: string }> = {
-  not_started: { label: '未开始', className: 'bg-slate-100 text-slate-700' },
-  learning: { label: '学习中', className: 'bg-sky-100 text-sky-800' },
-  completed: { label: '已完成', className: 'bg-emerald-100 text-emerald-700' },
+  not_started: { label: '未开始', className: 'liquid-badge liquid-badge-neutral' },
+  learning: { label: '学习中', className: 'liquid-badge liquid-badge-info' },
+  completed: { label: '已完成', className: 'liquid-badge liquid-badge-success' },
 };
+
+const regenerationMeta = { label: '需要重新生成', className: 'liquid-badge liquid-badge-warning' };
 
 function getModeLabel(mode?: string | null) {
   if (mode === 'lite') return '快速规划';
@@ -75,14 +78,14 @@ function LoadingState() {
       />
       <section className="stagger-fade grid gap-4 lg:grid-cols-2">
         {Array.from({ length: 4 }).map((_, index) => (
-        <div key={index} className="interactive-card min-w-0 rounded-3xl border border-sky-100 bg-white p-4 shadow-sm shadow-sky-900/5 sm:p-6">
-          <div className="h-4 w-24 animate-pulse rounded-full bg-sky-100" />
-          <div className="mt-4 h-7 w-3/4 animate-pulse rounded-full bg-slate-100" />
-          <div className="mt-3 h-4 w-full animate-pulse rounded-full bg-slate-100" />
-          <div className="mt-6 h-2.5 w-full animate-pulse rounded-full bg-slate-100" />
+        <div key={index} className="liquid-surface liquid-surface-card liquid-edge-highlight min-w-0 p-4 sm:p-6">
+          <div className="liquid-skeleton h-4 w-24" />
+          <div className="liquid-skeleton mt-4 h-7 w-3/4" />
+          <div className="liquid-skeleton mt-3 h-4 w-full" />
+          <div className="liquid-skeleton mt-6 h-2.5 w-full" />
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
-            <div className="h-11 animate-pulse rounded-xl bg-sky-100" />
-            <div className="h-11 animate-pulse rounded-xl bg-slate-100" />
+            <div className="liquid-skeleton h-11" />
+            <div className="liquid-skeleton h-11" />
           </div>
         </div>
         ))}
@@ -132,6 +135,9 @@ export function MyCoursesClient() {
     return { total, learning, completed, average };
   }, [courses]);
 
+  // 纯展示派生：只用于「继续学习」区块挑选最近的一门课，不改变任何数据/请求逻辑。
+  const continueCourse = courses.find((course) => course.status !== 'completed') || courses[0] || null;
+
   async function handleDelete(course: MyCourseItem) {
     const confirmed = window.confirm('确定要删除这门课程吗？删除后该课程的学习记录也会被删除，无法恢复。');
     if (!confirmed) return;
@@ -156,14 +162,14 @@ export function MyCoursesClient() {
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
-      <section className="overflow-hidden rounded-3xl border border-sky-100 bg-white p-6 shadow-sm shadow-sky-900/5 sm:p-8">
+      <section className="liquid-surface-strong liquid-edge-highlight overflow-hidden p-6 animate-fade-in sm:p-8">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="min-w-0">
-            <p className="inline-flex items-center gap-2 text-sm font-semibold text-sky-700"><GraduationCap className="h-4 w-4" />课程中心</p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl lg:text-5xl">我的课堂</h1>
-            <p className="mt-4 max-w-3xl break-words text-base leading-8 text-slate-600 sm:text-lg">继续你的 AILINES AI 学习旅程，集中管理课程、进度和下一步学习入口。</p>
+            <p className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--ailines-cyan)]"><GraduationCap className="h-4 w-4" />课程中心</p>
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[var(--ailines-text)] sm:text-4xl lg:text-5xl">我的课堂</h1>
+            <p className="mt-4 max-w-3xl break-words text-base leading-8 text-[var(--ailines-muted)] sm:text-lg">继续你的 AILINES AI 学习旅程，集中管理课程、进度和下一步学习入口。</p>
           </div>
-          <Link href="/" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-sky-700 px-5 text-sm font-semibold text-white interactive-button transition hover:bg-sky-800 focus:outline-none focus:ring-4 focus:ring-sky-200">
+          <Link href="/" className="liquid-button inline-flex min-h-11 items-center justify-center gap-2 px-5 text-sm">
             <Plus className="h-4 w-4" />
             创建新课程
           </Link>
@@ -171,15 +177,15 @@ export function MyCoursesClient() {
       </section>
 
       {state === 'unauthenticated' ? (
-        <section className="rounded-3xl border border-amber-100 bg-white p-8 text-center shadow-sm shadow-sky-900/5">
-          <LogIn className="mx-auto h-12 w-12 text-amber-600" />
-          <h2 className="mt-4 text-2xl font-semibold tracking-tight text-slate-950">请先登录后查看我的课堂</h2>
-          <p className="mt-3 text-sm leading-6 text-slate-600">登录后才能查看与你账号关联的课程和学习记录，避免看到其他人的课程。</p>
+        <section className="liquid-surface liquid-edge-highlight p-8 text-center">
+          <LogIn className="mx-auto h-12 w-12 text-amber-200" />
+          <h2 className="mt-4 text-2xl font-semibold tracking-tight text-[var(--ailines-text)]">请先登录后查看我的课堂</h2>
+          <p className="mt-3 text-sm leading-6 text-[var(--ailines-muted)]">登录后才能查看与你账号关联的课程和学习记录，避免看到其他人的课程。</p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
-            <Link href="/login" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-sky-700 px-5 text-sm font-semibold text-white interactive-button transition hover:bg-sky-800 focus:outline-none focus:ring-4 focus:ring-sky-200">
+            <Link href="/login" className="liquid-button inline-flex min-h-11 items-center justify-center gap-2 px-5 text-sm">
               <LogIn className="h-4 w-4" />登录
             </Link>
-            <Link href="/register" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-sky-200 bg-sky-50 px-5 text-sm font-semibold text-sky-800 interactive-button transition hover:bg-sky-100 focus:outline-none focus:ring-4 focus:ring-sky-100">
+            <Link href="/register" className="liquid-button-secondary inline-flex min-h-11 items-center justify-center gap-2 px-5 text-sm">
               <UserPlus className="h-4 w-4" />注册
             </Link>
           </div>
@@ -187,11 +193,11 @@ export function MyCoursesClient() {
       ) : null}
 
       {state === 'error' ? (
-        <section className="rounded-3xl border border-red-100 bg-white p-8 text-center shadow-sm shadow-sky-900/5">
-          <AlertCircle className="mx-auto h-12 w-12 text-red-600" />
-          <h2 className="mt-4 text-2xl font-semibold tracking-tight text-slate-950">课程加载失败，请刷新后重试。</h2>
-          <p className="mt-3 text-sm leading-6 text-slate-600">{error || '暂时无法读取我的课堂。'}</p>
-          <button type="button" onClick={loadCourses} className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-sky-700 px-5 text-sm font-semibold text-white interactive-button transition hover:bg-sky-800 focus:outline-none focus:ring-4 focus:ring-sky-200">
+        <section className="liquid-surface liquid-edge-highlight p-8 text-center">
+          <AlertCircle className="mx-auto h-12 w-12 text-red-200" />
+          <h2 className="mt-4 text-2xl font-semibold tracking-tight text-[var(--ailines-text)]">课程加载失败，请刷新后重试。</h2>
+          <p className="mt-3 text-sm leading-6 text-[var(--ailines-muted)]">{error || '暂时无法读取我的课堂。'}</p>
+          <button type="button" onClick={loadCourses} className="liquid-button mt-6 inline-flex min-h-11 items-center justify-center gap-2 px-5 text-sm">
             <RefreshCw className="h-4 w-4" />重试
           </button>
         </section>
@@ -200,103 +206,151 @@ export function MyCoursesClient() {
       {state === 'loading' ? <LoadingState /> : null}
 
       {state === 'ready' && courses.length === 0 ? (
-        <section className="rounded-3xl border border-dashed border-sky-200 bg-sky-50/70 p-8 text-center animate-soft-pop">
-          <Sparkles className="mx-auto h-12 w-12 text-sky-700" />
-          <h2 className="mt-4 text-2xl font-semibold tracking-tight text-slate-950">你还没有创建课程</h2>
-          <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-slate-600">从一个学习目标开始，让 AILINES AI 为你生成课程化学习路线。</p>
-          <Link href="/" className="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl bg-sky-700 px-5 text-sm font-semibold text-white interactive-button transition hover:bg-sky-800 focus:outline-none focus:ring-4 focus:ring-sky-200">
-            创建第一门课程
-          </Link>
+        <section className="animate-soft-pop">
+          <LiquidEmptyState
+            icon={<Sparkles className="h-5 w-5" />}
+            title="你还没有创建课程"
+            description="从一个学习目标开始，让 AILINES AI 为你生成课程化学习路线。"
+            action={<Link href="/" className="liquid-button inline-flex min-h-11 px-5 text-sm">创建第一门课程</Link>}
+          />
         </section>
       ) : null}
 
       {state === 'ready' && courses.length > 0 ? (
         <>
           <section className="stagger-fade grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="interactive-card min-w-0 rounded-3xl border border-sky-100 bg-white p-5 shadow-sm shadow-sky-900/5">
-              <p className="text-sm font-semibold text-slate-500">总课程数</p>
-              <p className="mt-2 text-3xl font-semibold text-slate-950">{stats.total}</p>
+            <div className="liquid-surface-soft liquid-surface-card liquid-edge-highlight min-w-0 p-5">
+              <p className="text-sm font-semibold text-[var(--ailines-muted)]">总课程数</p>
+              <p className="mt-2 text-3xl font-semibold text-[var(--ailines-text)]">{stats.total}</p>
             </div>
-            <div className="interactive-card min-w-0 rounded-3xl border border-sky-100 bg-white p-5 shadow-sm shadow-sky-900/5">
-              <p className="text-sm font-semibold text-slate-500">学习中</p>
-              <p className="mt-2 text-3xl font-semibold text-sky-700">{stats.learning}</p>
+            <div className="liquid-surface-soft liquid-surface-card liquid-edge-highlight min-w-0 p-5">
+              <p className="text-sm font-semibold text-[var(--ailines-muted)]">学习中</p>
+              <p className="mt-2 text-3xl font-semibold text-[var(--ailines-cyan)]">{stats.learning}</p>
             </div>
-            <div className="interactive-card min-w-0 rounded-3xl border border-sky-100 bg-white p-5 shadow-sm shadow-sky-900/5">
-              <p className="text-sm font-semibold text-slate-500">已完成</p>
-              <p className="mt-2 text-3xl font-semibold text-emerald-700">{stats.completed}</p>
+            <div className="liquid-surface-soft liquid-surface-card liquid-edge-highlight min-w-0 p-5">
+              <p className="text-sm font-semibold text-[var(--ailines-muted)]">已完成</p>
+              <p className="mt-2 text-3xl font-semibold text-emerald-200">{stats.completed}</p>
             </div>
-            <div className="interactive-card min-w-0 rounded-3xl border border-sky-100 bg-white p-5 shadow-sm shadow-sky-900/5">
-              <p className="text-sm font-semibold text-slate-500">平均进度</p>
-              <p className="mt-2 text-3xl font-semibold text-slate-950">{stats.average}%</p>
+            <div className="liquid-surface-soft liquid-surface-card liquid-edge-highlight min-w-0 p-5">
+              <p className="text-sm font-semibold text-[var(--ailines-muted)]">平均进度</p>
+              <p className="mt-2 text-3xl font-semibold text-[var(--ailines-text)]">{stats.average}%</p>
             </div>
           </section>
 
-          {error ? <div className="rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">{error}</div> : null}
-
-          <section className="stagger-fade grid gap-4 lg:grid-cols-2">
-            {courses.map((course) => {
-              const percent = normalizePercent(course.progressPercent);
-              const meta = course.needsRegeneration ? { label: '需要重新生成', className: 'bg-amber-100 text-amber-800' } : statusMeta[course.status] || statusMeta.not_started;
-              const modeLabel = getModeLabel(course.mode);
-              const primaryLabel = course.needsRegeneration ? '重新生成课程' : course.status === 'completed' ? '复习课程' : course.status === 'not_started' ? '开始学习' : '继续学习';
-              const primaryHref = course.needsRegeneration ? `/?goal=${encodeURIComponent(course.goal)}&mode=${course.mode === 'lite' ? 'lite' : 'deep'}` : (course.continueUrl || course.planUrl);
-              return (
-                <article key={course.id} className="interactive-card min-w-0 rounded-3xl border border-sky-100 bg-white p-4 shadow-sm shadow-sky-900/5 sm:p-6">
-                  <div className="flex min-w-0 items-start justify-between gap-3 sm:gap-4">
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        {modeLabel ? <span className="rounded-full bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-800">{modeLabel}</span> : null}
-                        <span className={`rounded-full px-3 py-1 text-xs font-semibold ${meta.className}`}>{meta.label}</span>
-                      </div>
-                      <h2 className="mt-3 line-clamp-3 break-words text-xl font-semibold tracking-tight text-slate-950 sm:text-2xl">{course.title || course.goal}</h2>
-                      <p className="mt-3 line-clamp-3 break-words text-sm leading-6 text-slate-600">{course.summary || course.goal}</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(course)}
-                      disabled={deletingId === course.id}
-                      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-500 interactive-button transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus:ring-4 focus:ring-red-100"
-                      aria-label="删除课程"
-                    >
-                      {deletingId === course.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
-                    </button>
+          {continueCourse ? (
+            <section className="liquid-surface liquid-surface-card liquid-edge-highlight min-w-0 p-5 sm:p-6">
+              <div className="grid gap-5 lg:grid-cols-[1fr_auto] lg:items-center">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--ailines-cyan)]">
+                      <PlayCircle className="h-4 w-4" />继续学习
+                    </p>
+                    <span className={`inline-flex ${continueCourse.needsRegeneration ? regenerationMeta.className : (statusMeta[continueCourse.status] || statusMeta.not_started).className}`}>
+                      {continueCourse.needsRegeneration ? regenerationMeta.label : (statusMeta[continueCourse.status] || statusMeta.not_started).label}
+                    </span>
                   </div>
-
-                  <div className="mt-5 space-y-3">
-                    <div>
-                      <div className="flex items-center justify-between text-sm font-semibold text-slate-700">
-                        <span>学习进度</span>
-                        <span>{percent}%</span>
-                      </div>
-                      <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-slate-100">
-                        <div className="h-full rounded-full bg-sky-600 transition-all" style={{ width: `${percent}%` }} />
-                      </div>
+                  <h2 className="mt-3 break-words text-xl font-semibold tracking-tight text-[var(--ailines-text)] sm:text-2xl">{continueCourse.title || continueCourse.goal}</h2>
+                  <p className="mt-2 break-words text-sm leading-6 text-[var(--ailines-muted)]">
+                    最近学习：{continueCourse.lastLearningLabel || '暂无学习位置'} · {formatDateTime(continueCourse.lastStudiedAt || continueCourse.updatedAt)}
+                  </p>
+                  <div className="mt-4">
+                    <div className="flex items-center justify-between text-sm font-semibold text-[var(--ailines-text)]">
+                      <span>学习进度</span>
+                      <span className="text-[var(--ailines-cyan)]">{normalizePercent(continueCourse.progressPercent)}%</span>
                     </div>
-                    <div className="grid min-w-0 gap-2 text-sm text-slate-500 sm:grid-cols-2">
-                      <p className="flex min-w-0 items-start gap-2 break-words"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />完成卡片：{course.completedCards} / {course.totalCards}</p>
-                      <p className="flex min-w-0 items-start gap-2 break-words"><Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-sky-600" />创建：{formatDateTime(course.createdAt)}</p>
-                      <p className="break-words sm:col-span-2">最近学习：{course.lastLearningLabel || '暂无学习位置'} · {formatDateTime(course.lastStudiedAt || course.updatedAt)}</p>
+                    <div className="liquid-progress mt-2">
+                      <div className="liquid-progress-fill soft-progress-fill" style={{ width: `${normalizePercent(continueCourse.progressPercent)}%` }} />
                     </div>
                   </div>
+                </div>
+                <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
+                  <Link
+                    href={continueCourse.needsRegeneration ? `/?goal=${encodeURIComponent(continueCourse.goal)}&mode=${continueCourse.mode === 'lite' ? 'lite' : 'deep'}` : (continueCourse.continueUrl || continueCourse.planUrl)}
+                    className="liquid-button inline-flex min-h-11 items-center justify-center gap-2 px-5 text-sm"
+                  >
+                    <PlayCircle className="h-4 w-4" />
+                    {continueCourse.needsRegeneration ? '重新生成课程' : continueCourse.status === 'completed' ? '复习课程' : continueCourse.status === 'not_started' ? '开始学习' : '继续学习'}
+                  </Link>
+                  <Link href={continueCourse.planUrl} className="liquid-button-secondary inline-flex min-h-11 items-center justify-center gap-2 px-5 text-sm">
+                    <BookOpen className="h-4 w-4" />查看课程
+                  </Link>
+                </div>
+              </div>
+            </section>
+          ) : null}
 
-                  {course.needsRegeneration ? (
-                    <div className="mt-5 rounded-2xl border border-amber-100 bg-amber-50 p-4 text-sm leading-6 text-amber-900">
-                      <p className="font-semibold">课程内容未生成完整</p>
-                      <p className="mt-1">这门课不会展示假内容。请重新生成后再继续学习。</p>
+          {error ? <div className="liquid-alert-danger text-sm font-semibold">{error}</div> : null}
+
+          <section className="min-w-0 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-lg font-semibold tracking-tight text-[var(--ailines-text)]">全部课程</h2>
+              <span className="liquid-chip inline-flex">{stats.total} 门课程</span>
+            </div>
+            <div className="stagger-fade grid gap-4 lg:grid-cols-2">
+              {courses.map((course) => {
+                const percent = normalizePercent(course.progressPercent);
+                const meta = course.needsRegeneration ? regenerationMeta : statusMeta[course.status] || statusMeta.not_started;
+                const modeLabel = getModeLabel(course.mode);
+                const primaryLabel = course.needsRegeneration ? '重新生成课程' : course.status === 'completed' ? '复习课程' : course.status === 'not_started' ? '开始学习' : '继续学习';
+                const primaryHref = course.needsRegeneration ? `/?goal=${encodeURIComponent(course.goal)}&mode=${course.mode === 'lite' ? 'lite' : 'deep'}` : (course.continueUrl || course.planUrl);
+                return (
+                  <article key={course.id} className="liquid-surface liquid-surface-card liquid-edge-highlight interactive-card min-w-0 p-4 sm:p-6">
+                    <div className="flex min-w-0 items-start justify-between gap-3 sm:gap-4">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          {modeLabel ? <span className="liquid-chip inline-flex">{modeLabel}</span> : null}
+                          <span className={`inline-flex ${meta.className}`}>{meta.label}</span>
+                        </div>
+                        <h3 className="mt-3 line-clamp-3 break-words text-xl font-semibold tracking-tight text-[var(--ailines-text)] sm:text-2xl">{course.title || course.goal}</h3>
+                        <p className="mt-3 line-clamp-3 break-words text-sm leading-6 text-[var(--ailines-muted)]">{course.summary || course.goal}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(course)}
+                        disabled={deletingId === course.id}
+                        className="interactive-button inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--ailines-radius-sm)] border border-white/12 bg-white/5 text-[var(--ailines-muted)] transition hover:border-red-400/40 hover:bg-red-500/15 hover:text-red-200 disabled:cursor-not-allowed"
+                        aria-label="删除课程"
+                      >
+                        {deletingId === course.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+                      </button>
                     </div>
-                  ) : null}
 
-                  <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                    <Link href={primaryHref} className="inline-flex items-center justify-center gap-2 rounded-xl bg-sky-700 px-4 py-3 text-sm font-semibold text-white interactive-button transition hover:bg-sky-800 focus:outline-none focus:ring-4 focus:ring-sky-200">
-                      <PlayCircle className="h-4 w-4" />{primaryLabel}
-                    </Link>
-                    <Link href={course.planUrl} className="inline-flex items-center justify-center gap-2 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm font-semibold text-sky-800 interactive-button transition hover:bg-sky-100 focus:outline-none focus:ring-4 focus:ring-sky-100">
-                      <BookOpen className="h-4 w-4" />查看课程
-                    </Link>
-                  </div>
-                </article>
-              );
-            })}
+                    <div className="mt-5 space-y-3">
+                      <div>
+                        <div className="flex items-center justify-between text-sm font-semibold text-[var(--ailines-text)]">
+                          <span>学习进度</span>
+                          <span className="text-[var(--ailines-cyan)]">{percent}%</span>
+                        </div>
+                        <div className="liquid-progress mt-2">
+                          <div className="liquid-progress-fill soft-progress-fill" style={{ width: `${percent}%` }} />
+                        </div>
+                      </div>
+                      <div className="grid min-w-0 gap-2 text-sm text-[var(--ailines-muted)] sm:grid-cols-2">
+                        <p className="flex min-w-0 items-start gap-2 break-words"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-200" />完成卡片：{course.completedCards} / {course.totalCards}</p>
+                        <p className="flex min-w-0 items-start gap-2 break-words"><Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--ailines-cyan)]" />创建：{formatDateTime(course.createdAt)}</p>
+                        <p className="break-words sm:col-span-2">最近学习：{course.lastLearningLabel || '暂无学习位置'} · {formatDateTime(course.lastStudiedAt || course.updatedAt)}</p>
+                      </div>
+                    </div>
+
+                    {course.needsRegeneration ? (
+                      <div className="liquid-alert-warn mt-5 text-sm leading-6">
+                        <p className="font-semibold">课程内容未生成完整</p>
+                        <p className="mt-1">这门课不会展示假内容。请重新生成后再继续学习。</p>
+                      </div>
+                    ) : null}
+
+                    <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                      <Link href={primaryHref} className="liquid-button inline-flex min-h-11 items-center justify-center gap-2 px-4 text-sm">
+                        <PlayCircle className="h-4 w-4" />{primaryLabel}
+                      </Link>
+                      <Link href={course.planUrl} className="liquid-button-secondary inline-flex min-h-11 items-center justify-center gap-2 px-4 text-sm">
+                        <BookOpen className="h-4 w-4" />查看课程
+                      </Link>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
           </section>
         </>
       ) : null}

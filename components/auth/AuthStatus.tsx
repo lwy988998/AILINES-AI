@@ -5,9 +5,17 @@ import { useState } from 'react';
 import type { SafeUser } from '@/lib/auth/currentUser';
 import { getMembershipLabel } from '@/lib/membership/tiers';
 
-export function AuthStatus({ user }: { user: SafeUser | null }) {
+export function AuthStatus({
+  user,
+  variant = 'desktop',
+}: {
+  user: SafeUser | null;
+  variant?: 'desktop' | 'mobile';
+}) {
   const router = useRouter();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const isMobile = variant === 'mobile';
+  const linkClass = isMobile ? 'ail-header-link ail-header-link-block flex' : 'ail-header-link inline-flex';
 
   async function handleLogout() {
     setIsLoggingOut(true);
@@ -22,11 +30,18 @@ export function AuthStatus({ user }: { user: SafeUser | null }) {
 
   if (!user) {
     return (
-      <div className="flex min-w-0 flex-wrap items-center gap-1 sm:gap-2">
-        <a href="/login" className="rounded-md px-2.5 py-2 transition hover:bg-sky-50 hover:text-sky-800 focus:outline-none focus:ring-2 focus:ring-sky-300">
+      <div className={isMobile ? 'flex flex-col gap-1' : 'flex min-w-0 flex-wrap items-center gap-1 sm:gap-2'}>
+        <a href="/login" className={linkClass}>
           登录
         </a>
-        <a href="/register" className="rounded-md bg-sky-700 px-2.5 py-2 text-white transition hover:bg-sky-800 focus:outline-none focus:ring-2 focus:ring-sky-300">
+        <a
+          href="/register"
+          className={
+            isMobile
+              ? 'ail-header-cta ail-header-link-block mt-1 flex justify-center text-sm'
+              : 'ail-header-cta inline-flex'
+          }
+        >
           注册
         </a>
       </div>
@@ -34,18 +49,22 @@ export function AuthStatus({ user }: { user: SafeUser | null }) {
   }
 
   return (
-    <div className="flex min-w-0 flex-wrap items-center justify-start gap-1 sm:flex-nowrap sm:justify-end sm:gap-2">
-      <span className="max-w-[8rem] truncate rounded-full bg-sky-50 px-2.5 py-1.5 text-xs font-semibold text-sky-800 sm:max-w-[11rem]" title={user.email}>
+    <div
+      className={
+        isMobile
+          ? 'flex flex-col items-stretch gap-1.5 pt-1'
+          : 'flex min-w-0 flex-wrap items-center justify-start gap-1 sm:flex-nowrap sm:justify-end sm:gap-2'
+      }
+    >
+      <span className="ail-header-chip inline-flex truncate text-xs" title={user.email}>
         {user.name || user.email}
       </span>
-      <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-800">
-        {getMembershipLabel(user.membershipTier)}
-      </span>
+      <span className="ail-header-tier inline-flex text-xs">{getMembershipLabel(user.membershipTier)}</span>
       <button
         type="button"
         onClick={handleLogout}
         disabled={isLoggingOut}
-        className="rounded-md px-2.5 py-2 transition hover:bg-sky-50 hover:text-sky-800 disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-sky-300"
+        className={`${linkClass} disabled:cursor-not-allowed disabled:opacity-60`}
       >
         {isLoggingOut ? '退出中' : '退出'}
       </button>

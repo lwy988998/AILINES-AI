@@ -59,13 +59,19 @@ export default async function AskPage({ searchParams }: AskPageProps) {
   }
 
   return (
-    <main className="min-h-screen bg-[#f5f9ff]">
+    <main className="liquid-page mobile-app-page">
       <SiteHeader />
       <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
         <AskHeader goal={goal} title={title} />
-        <section className="rounded-3xl border border-sky-100 bg-white p-4 text-sm font-medium text-slate-700 shadow-sm shadow-sky-900/5 sm:p-5">
-          <p>当前模式：{modeLabel}</p>
-          {question ? <p className="mt-2">当前问题：{question}</p> : null}
+        <section className="liquid-toolbar flex flex-wrap items-center gap-x-5 gap-y-2 p-4 text-sm text-[var(--ailines-muted)] sm:p-5">
+          <p>
+            当前模式：<span className="font-semibold text-[var(--ailines-text)]">{modeLabel}</span>
+          </p>
+          {question ? (
+            <p className="min-w-0 break-words">
+              当前问题：<span className="font-semibold text-[var(--ailines-text)]">{question}</span>
+            </p>
+          ) : null}
         </section>
         {question ? null : <QuestionExamples goal={goal} />}
         <ChatMessageList messages={messages} />

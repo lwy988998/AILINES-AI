@@ -50,12 +50,12 @@ const featureDetails = [
 
 export function InteractiveAICards() {
   return (
-    <section className="bg-gradient-to-b from-white to-sky-50 px-4 py-20 sm:px-6 lg:px-8">
+    <section className="px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
       <div className="mx-auto max-w-6xl">
         <div className="mx-auto max-w-3xl text-center">
-          <p className="text-sm font-semibold text-sky-700">AILINES AI 学习闭环</p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">AILINES AI 如何帮你生成学习路线</h2>
-          <p className="mt-4 text-base leading-8 text-slate-600">
+          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[var(--ailines-cyan)]">AILINES AI 学习闭环</p>
+          <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[var(--ailines-text)] sm:text-4xl">AILINES AI 如何帮你生成学习路线</h2>
+          <p className="mt-4 text-base leading-8 text-[var(--ailines-muted)]">
             从目标输入到阶段任务、网页搜索资料整合和进度推进，形成完整学习闭环。
           </p>
         </div>
@@ -65,14 +65,14 @@ export function InteractiveAICards() {
             <a
               key={card.title}
               href={card.href}
-              className="group cursor-pointer rounded-3xl border border-slate-200 bg-white p-5 text-left shadow-sm shadow-slate-900/5 transition hover:-translate-y-1 hover:border-sky-300 hover:bg-sky-50 hover:shadow-md hover:shadow-sky-900/10 focus:outline-none focus:ring-4 focus:ring-sky-100 active:translate-y-0"
+              className="liquid-surface interactive-card group cursor-pointer p-5 text-left focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--ailines-focus)]"
             >
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-100 text-sm font-semibold text-slate-700 transition group-hover:bg-sky-700 group-hover:text-white">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-sm font-semibold text-[var(--ailines-cyan)] transition group-hover:border-[color:var(--ailines-focus)] group-hover:text-[var(--ailines-text)]">
                 {index + 1}
               </div>
-              <h3 className="mt-5 text-lg font-semibold text-slate-950">{card.title}</h3>
-              <p className="mt-3 text-sm leading-6 text-slate-600">{card.description}</p>
-              <p className="mt-4 text-xs font-semibold text-sky-700">了解更多 →</p>
+              <h3 className="mt-5 text-lg font-semibold text-[var(--ailines-text)]">{card.title}</h3>
+              <p className="mt-3 text-sm leading-6 text-[var(--ailines-muted)]">{card.description}</p>
+              <p className="mt-4 text-xs font-semibold text-[var(--ailines-cyan)]">了解更多 →</p>
             </a>
           ))}
         </div>
@@ -82,15 +82,15 @@ export function InteractiveAICards() {
             <section
               key={feature.id}
               id={feature.id}
-              className="scroll-mt-24 rounded-3xl border border-sky-100 bg-white p-6 shadow-sm shadow-sky-900/5"
+              className="liquid-surface scroll-mt-24 p-5 sm:p-6"
             >
-              <p className="text-sm font-semibold text-sky-700">功能详情</p>
-              <h3 className="mt-2 text-2xl font-semibold tracking-tight text-slate-950">{feature.title}</h3>
-              <p className="mt-4 text-sm leading-7 text-slate-600">{feature.description}</p>
-              <ul className="mt-5 grid gap-2 text-sm font-medium text-slate-700 sm:grid-cols-2">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--ailines-cyan)]">功能详情</p>
+              <h3 className="mt-2 text-2xl font-semibold tracking-tight text-[var(--ailines-text)]">{feature.title}</h3>
+              <p className="mt-4 text-sm leading-7 text-[var(--ailines-muted)]">{feature.description}</p>
+              <ul className="mt-5 grid gap-2 text-sm font-medium text-[var(--ailines-text)] sm:grid-cols-2">
                 {feature.items.map((item) => (
-                  <li key={item} className="flex items-center gap-2 rounded-2xl bg-sky-50 px-3 py-2">
-                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-sky-600" />
+                  <li key={item} className="liquid-surface-soft flex items-center gap-2 px-3 py-2">
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--ailines-cyan)]" />
                     {item}
                   </li>
                 ))}
