@@ -26,6 +26,7 @@ model Course {
   learningCardProgress LearningCardProgress[]
   learningSessions     LearningSession[]
   courseProgress       CourseProgress?
+  mistakeRecords       MistakeRecord[]
 
   user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
 
@@ -48,6 +49,12 @@ model User {
 
   sessions UserSession[]
   courses  Course[]
+
+  // Student Brain（学生学习长期记忆系统，v0.1）
+  studentProfile   StudentProfile?
+  knowledgeMastery KnowledgeMastery[]
+  studentMemories  StudentMemory[]
+  mistakeRecords   MistakeRecord[]
 
   @@index([email])
   @@index([membershipTier])
@@ -217,4 +224,133 @@ model LearningSession {
   @@index([courseId])
   @@index([phaseIndex])
   @@index([updatedAt])
+}
+
+// ---------------------------------------------------------------------------
+// Student Brain v0.1 — 学生学习长期记忆系统
+// 统一入口：lib/student-brain/index.ts 的 getStudentBrain(userId)
+// 说明：全部为新增模型 / 新增可空关系，不改动、不删除任何既有字段与数据。
+// ---------------------------------------------------------------------------
+
+/// 学生档案：每个正式用户最多一条（userId 唯一）。
+model StudentProfile {
+  id                        String   @id @default(cuid())
+  userId                    String   @unique
+  /// 预留：为未来「匿名用户 → 注册 → Student Brain 合并」保留的挂载点，v0.1 不写入。
+  anonymousId               String?
+  currentGoal               String?
+  currentFocus              String?
+  educationLevel            String?
+  learningStyle             String?
+  preferredExplanationStyle String?
+  preferredDifficulty       String?
+  dailyStudyMinutes         Int?
+  profileSummary            String?
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([anonymousId])
+}
+
+/// 知识点：系统识别出的最小学习单元，支持简单父子层级（不做复杂知识图谱）。
+model KnowledgePoint {
+  id          String   @id @default(cuid())
+  subject     String
+  name        String
+  description String?
+  parentId    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  parent   KnowledgePoint?  @relation("KnowledgePointHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  children KnowledgePoint[] @relation("KnowledgePointHierarchy")
+
+  mastery  KnowledgeMastery[]
+  mistakes MistakeRecord[]
+
+  @@unique([subject, name])
+  @@index([subject])
+  @@index([parentId])
+}
+
+/// 知识掌握度：某学生对某知识点的掌握情况，userId + knowledgePointId 唯一。
+model KnowledgeMastery {
+  id               String    @id @default(cuid())
+  userId           String
+  knowledgePointId String
+  /// 0-100，0-20 几乎不会 / 21-40 较弱 / 41-60 一般 / 61-80 较熟练 / 81-100 掌握良好
+  masteryScore     Int       @default(0)
+  /// 0-1，历史正确率的指数移动平均（对该生在此知识点表现估计的置信度）
+  confidence       Float     @default(0)
+  exposureCount    Int       @default(0)
+  correctCount     Int       @default(0)
+  incorrectCount   Int       @default(0)
+  lastStudiedAt    DateTime?
+  lastEvaluatedAt  DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  knowledgePoint KnowledgePoint @relation(fields: [knowledgePointId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, knowledgePointId])
+  @@index([userId])
+  @@index([knowledgePointId])
+  @@index([userId, masteryScore])
+  @@index([userId, lastStudiedAt])
+}
+
+/// 学生长期记忆：AI 对该生形成的可复用认知（偏好 / 薄弱点 / 目标 / 习惯等）。
+model StudentMemory {
+  id         String   @id @default(cuid())
+  userId     String
+  /// preference | weakness | strength | goal | habit | context | observation
+  type       String   @default("observation")
+  content    String
+  /// 归一化后的内容指纹，用于「同一用户下相同/高度一致的记忆不重复插入」
+  contentKey String
+  /// 1-10
+  importance Int      @default(5)
+  /// 0-1
+  confidence Float    @default(0.6)
+  source     String?
+  sourceId   String?
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, contentKey])
+  @@index([userId, active, importance])
+  @@index([userId, type])
+  @@index([userId, updatedAt])
+}
+
+/// 典型错误记录：courseId / knowledgePointId / subject 均可为空。
+model MistakeRecord {
+  id               String   @id @default(cuid())
+  userId           String
+  courseId         String?
+  subject          String?
+  knowledgePointId String?
+  question         String
+  userAnswer       String?
+  correctAnswer    String?
+  analysis         String?
+  mistakeType      String?
+  resolved         Boolean  @default(false)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course         Course?         @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  knowledgePoint KnowledgePoint? @relation(fields: [knowledgePointId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([userId, resolved])
+  @@index([courseId])
+  @@index([knowledgePointId])
 }
